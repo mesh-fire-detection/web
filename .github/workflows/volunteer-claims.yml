@@ -1,0 +1,14 @@
+name: Volunteer claims
+on:
+    issue_comment:
+        types: [created]
+
+permissions:
+    issues: write
+
+jobs:
+    claim:
+        if: >-
+            !github.event.issue.pull_request &&
+            (github.event.comment.body == '/claim' || github.event.comment.body == '/unclaim')
+        uses: mesh-fire-detection/.github/.github/workflows/handle-claim.yml@bfa817dcb69b0c05ee8628073fcf0b750dbfd292
