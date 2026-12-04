@@ -36,7 +36,7 @@ export function SubscribeConfirmPage() {
 
     return (
         <Page title={copy.title}>
-            <Section width='narrow'>
+            <Section space='sm' width='narrow'>
                 <Stack gap={4}>
                     {token === null ? (
                         <Text tone='muted'>{copy.missing}</Text>

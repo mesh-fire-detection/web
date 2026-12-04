@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
-import { formErrorMessage } from '@components/account/flow'
+import { formErrorMessage, useBackFromRedirect } from '@components/account/flow'
 import { SettingList, SettingRow } from '@components/shared/page/List'
 import { Text } from '@components/shared/typography/Text'
 import { Button } from '@components/shared/widgets/Action'
@@ -27,6 +27,11 @@ export function SignInMethods() {
     const [error, setError] = useState<string | undefined>(() =>
         params.has('error') ? copy.addFailed : undefined
     )
+    useBackFromRedirect(
+        useCallback(() => {
+            setBusy(false)
+        }, [])
+    )
 
     useEffect(() => {
         let current = true
@@ -44,7 +49,7 @@ export function SignInMethods() {
     const add = async () => {
         setError(undefined)
         setBusy(true)
-        const result = await startLinkingGoogle(`${window.location.origin}/account`)
+        const result = await startLinkingGoogle(`${window.location.origin}/account?tab=sign-in`)
         if (result.ok) {
             // Stays busy: the page is about to be replaced by Google's.
             window.location.assign(result.data)

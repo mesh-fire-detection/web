@@ -38,6 +38,9 @@ export function LeaveAccount({ onSignedOut }: { readonly onSignedOut: () => void
                 action={
                     confirming ? (
                         <>
+                            <Text size='sm' tone='dead' weight={600}>
+                                {copy.question}
+                            </Text>
                             <Row gap={2}>
                                 <Button
                                     disabled={busy}
@@ -59,16 +62,13 @@ export function LeaveAccount({ onSignedOut }: { readonly onSignedOut: () => void
                                     {copy.confirm}
                                 </Button>
                             </Row>
-                            <Text size='xs' tone='faint'>
-                                {copy.confirmNote}
-                            </Text>
                         </>
                     ) : (
                         <Button
                             onClick={() => {
                                 setConfirming(true)
                             }}
-                            variant='secondary'
+                            variant='danger'
                         >
                             {copy.start}
                         </Button>

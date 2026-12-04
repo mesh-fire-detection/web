@@ -5,6 +5,36 @@ releases are cut is in [RELEASING.md](RELEASING.md).
 
 ## Unreleased
 
+Needs nothing new from the backend.
+
+### Changed
+
+- **A node's page** is split into tabs: Overview, Sensors, Power, Network and
+  Details. The open tab is in the address (`?tab=power`), so it can be shared.
+  **Open in Connect** is a primary button at the top. Readings and history
+  cover the last 30 days everywhere.
+- **Readings**: on a wide screen the tiles and their history sit side by side,
+  with the chart in view while the tiles scroll. On a phone the tiles are
+  compact, two to a row, and a tile's history opens right under its row. Each
+  sensor group says once when it last measured; the mini graphs in the tiles
+  are gone.
+- **Account** is split into tabs: Profile, Sign-in, Nodes, Updates and Danger
+  zone. Updates is one checkbox. Your nodes link to their pages.
+- **Tabs** that do not fit on a row go into a **More** menu at its end, as on
+  GitHub; the open tab always stays on the row.
+- **Sign in** and **Join** are left-aligned at one form's width, with
+  full-width buttons.
+- Pages that open straight into a form, tool or tabs (sign-in, join, account,
+  `/nodes`, a node's page) have half the space above their content.
+- On `/build`, the Qty and Price columns no longer move when the node type
+  changes.
+- The footer shows the contact address.
+
+### Fixed
+
+- Coming back from Google with the browser's Back button no longer leaves the
+  sign-in button spinning.
+
 ## 0.7.0 — 2026-11-25
 
 Needs nothing new from the backend.

@@ -55,10 +55,9 @@ describe('Account', () => {
             [SESSION]: json({ session: {}, user: { ...MEMBER, role: 'admin' } }),
             'POST /v1/auth/sign-out': json({ success: true }),
         })
-        renderAt('/account')
+        renderAt('/account?tab=sign-in')
 
-        expect(await screen.findByLabelText('Name')).toBeDefined()
-        await user.click(screen.getByRole('button', { name: 'Sign out' }))
+        await user.click(await screen.findByRole('button', { name: 'Sign out' }))
 
         const where = await screen.findByTestId('where')
         expect(where.textContent).toBe('/')
@@ -232,7 +231,7 @@ describe('Account sign-in methods', () => {
             'GET /v1/me/sign-in-methods': json(CODE_ONLY),
             'POST /v1/auth/link-social': json({ url: 'https://accounts.google.com/x' }),
         })
-        renderAt('/account')
+        renderAt('/account?tab=sign-in')
 
         expect(await screen.findByText('Emailed code')).toBeDefined()
         await user.click(await screen.findByRole('button', { name: 'Add Google' }))
@@ -241,15 +240,15 @@ describe('Account sign-in methods', () => {
         expect(sentBodies(api, '/v1/auth/link-social')).toEqual([
             {
                 provider: 'google',
-                callbackURL: 'https://meshfiredetection.org/account',
-                errorCallbackURL: 'https://meshfiredetection.org/account',
+                callbackURL: 'https://meshfiredetection.org/account?tab=sign-in',
+                errorCallbackURL: 'https://meshfiredetection.org/account?tab=sign-in',
             },
         ])
     })
 
     it('says so when Google sent the person back without adding it', async () => {
         stubApi({ ...SIGNED_IN, 'GET /v1/me/sign-in-methods': json(CODE_ONLY) })
-        renderAt('/account?error=not_admitted')
+        renderAt('/account?tab=sign-in&error=not_admitted')
 
         const alert = await screen.findByRole('alert')
         expect(alert.textContent).toBe(
@@ -264,13 +263,37 @@ describe('Account sign-in methods', () => {
             'GET /v1/me/sign-in-methods': json(WITH_GOOGLE),
             'DELETE /v1/me/sign-in-methods/google': NO_CONTENT(),
         })
-        renderAt('/account')
+        renderAt('/account?tab=sign-in')
 
         await user.click(await screen.findByRole('button', { name: 'Remove Google' }))
 
         expect(await screen.findByRole('button', { name: 'Add Google' })).toBeDefined()
         expect(callsTo(api, 'DELETE', '/v1/me/sign-in-methods/google')).toHaveLength(1)
         expect(screen.queryByRole('button', { name: /code/iu })).toBeNull()
+    })
+
+    it('stops spinning when the person backs out of Google', async () => {
+        const user = userEvent.setup()
+        stubLocation()
+        stubApi({
+            ...SIGNED_IN,
+            'GET /v1/me/sign-in-methods': json(CODE_ONLY),
+            'POST /v1/auth/link-social': json({ url: 'https://accounts.google.com/x' }),
+        })
+        renderAt('/account?tab=sign-in')
+
+        const add = await screen.findByRole('button', { name: 'Add Google' })
+        await user.click(add)
+        expect(add.hasAttribute('disabled')).toBe(true)
+
+        // The browser restores this page from its cache, as it was left.
+        const back = new Event('pageshow')
+        Object.defineProperty(back, 'persisted', { value: true })
+        window.dispatchEvent(back)
+
+        await vi.waitFor(() => {
+            expect(add.hasAttribute('disabled')).toBe(false)
+        })
     })
 })
 
@@ -282,7 +305,7 @@ describe('Account sessions', () => {
             'GET /v1/me/sessions': json({ sessions: [LAPTOP, PHONE] }),
             'DELETE /v1/me/sessions/s-phone': NO_CONTENT(),
         })
-        renderAt('/account')
+        renderAt('/account?tab=sign-in')
 
         expect(await screen.findByText('Chrome on Windows')).toBeDefined()
         expect(screen.getByText('Safari on iOS')).toBeDefined()
@@ -305,7 +328,7 @@ describe('Account sessions', () => {
             'GET /v1/me/sessions': json({ sessions: [LAPTOP, PHONE] }),
             'DELETE /v1/me/sessions': NO_CONTENT(),
         })
-        renderAt('/account')
+        renderAt('/account?tab=sign-in')
 
         await user.click(await screen.findByRole('button', { name: 'Sign out everywhere' }))
 
@@ -331,12 +354,12 @@ describe('Account deletion', () => {
     it('says what happens to nodes and readings, asks again, then deletes and leaves', async () => {
         const user = userEvent.setup()
         const api = stubApi({ ...SIGNED_IN, 'DELETE /v1/me': NO_CONTENT() })
-        renderAt('/account')
+        renderAt('/account?tab=danger')
 
         expect(await screen.findByText(/Nodes you are on stay on the network/u)).toBeDefined()
         await user.click(screen.getByRole('button', { name: 'Delete account' }))
         expect(callsTo(api, 'DELETE', '/v1/me')).toHaveLength(0)
-        await user.click(screen.getByRole('button', { name: 'Delete my account' }))
+        await user.click(screen.getByRole('button', { name: 'Yes, delete my account' }))
 
         const where = await screen.findByTestId('where')
         expect(where.textContent).toBe('/')
@@ -347,7 +370,7 @@ describe('Account deletion', () => {
     it('can be cancelled', async () => {
         const user = userEvent.setup()
         const api = stubApi(SIGNED_IN)
-        renderAt('/account')
+        renderAt('/account?tab=danger')
 
         await user.click(await screen.findByRole('button', { name: 'Delete account' }))
         await user.click(screen.getByRole('button', { name: 'Cancel' }))
@@ -362,13 +385,35 @@ describe('Account deletion', () => {
             [SESSION]: json({ session: {}, user: { ...MEMBER, role: 'admin' } }),
             'DELETE /v1/me': json({ error: { code: 'conflict', message: 'only admin' } }, 409),
         })
-        renderAt('/account')
+        renderAt('/account?tab=danger')
 
         await user.click(await screen.findByRole('button', { name: 'Delete account' }))
-        await user.click(screen.getByRole('button', { name: 'Delete my account' }))
+        await user.click(screen.getByRole('button', { name: 'Yes, delete my account' }))
 
         const alert = await screen.findByRole('alert')
         expect(alert.textContent).toBe('You are the only admin. Make someone else an admin first.')
         expect(screen.queryByTestId('where')).toBeNull()
+    })
+})
+
+describe('Account tabs', () => {
+    it('opens on Profile, and each tab shows its own part', async () => {
+        const user = userEvent.setup()
+        stubApi({ ...SIGNED_IN, 'GET /v1/me/nodes': json({ nodes: [] }) })
+        renderAt('/account')
+
+        expect(await screen.findByLabelText('Name')).toBeDefined()
+        const sections = within(screen.getByRole('navigation', { name: 'Account sections' }))
+        const nodes = sections.getByRole('link', { name: 'Nodes' })
+        // Real links, so a tab can be shared or opened in a new browser tab.
+        expect(nodes.getAttribute('href')).toBe('/account?tab=nodes')
+        expect(sections.getByRole('link', { name: 'Profile' }).getAttribute('aria-current')).toBe(
+            'page'
+        )
+        await user.click(nodes)
+
+        expect(await screen.findByRole('heading', { name: 'Your nodes' })).toBeDefined()
+        expect(screen.queryByLabelText('Name')).toBeNull()
+        expect(nodes.getAttribute('aria-current')).toBe('page')
     })
 })

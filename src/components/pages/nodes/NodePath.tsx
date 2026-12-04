@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react'
+import { Fragment, type ReactNode, useState } from 'react'
 
 import { useLive, useNow } from '@components/app/Live'
 import { Age, NodeTag } from '@components/pages/build/nearby/Indicators'
@@ -322,52 +322,57 @@ function NearbyList({ nearby }: { readonly nearby: readonly Nearby[] }) {
 }
 
 /** Path to the server and the nodes around it, from backend `/v1/nodes/:id/path`. */
+/** A titled box: what it shows, said once, then the thing itself. */
+function Part({
+    title,
+    lede,
+    children,
+}: {
+    readonly title: string
+    readonly lede: string
+    readonly children: ReactNode
+}) {
+    return (
+        <Box tone='surface' padding={5} radius='md'>
+            <Stack gap={3}>
+                <Stack gap={1}>
+                    <Heading level={2} size='sm'>
+                        {title}
+                    </Heading>
+                    <Text size='sm' tone='muted'>
+                        {lede}
+                    </Text>
+                </Stack>
+                {children}
+            </Stack>
+        </Box>
+    )
+}
+
+/** The routes a node's readings took, and the nodes around it. */
 export function NodePathView({ node }: { readonly node: Node }) {
     const { live } = useLive(`path:${node.id}`, () => fetchNodePath(node.id))
     const clock = useNow(15_000)
 
     return (
         <>
-            <Box tone='surface' padding={5} radius='md'>
-                <Stack gap={3}>
-                    <Stack gap={1}>
-                        <Heading level={2} size='sm'>
-                            {words.title}
-                        </Heading>
-                        <Text size='sm' tone='muted'>
-                            {words.lede}
-                        </Text>
-                    </Stack>
-                    {live.kind === 'loading' ? (
-                        <Text role='status' size='sm' tone='muted'>
-                            {words.loading}
-                        </Text>
-                    ) : live.kind === 'failed' ? (
-                        <Text size='sm' tone='muted'>
-                            {words.failed}
-                        </Text>
-                    ) : (
-                        <Diagram
-                            now={Math.max(clock, live.at)}
-                            routes={routesFor(node, live.data)}
-                        />
-                    )}
-                </Stack>
-            </Box>
+            <Part lede={words.lede} title={words.title}>
+                {live.kind === 'loading' ? (
+                    <Text role='status' size='sm' tone='muted'>
+                        {words.loading}
+                    </Text>
+                ) : live.kind === 'failed' ? (
+                    <Text size='sm' tone='muted'>
+                        {words.failed}
+                    </Text>
+                ) : (
+                    <Diagram now={Math.max(clock, live.at)} routes={routesFor(node, live.data)} />
+                )}
+            </Part>
             {live.kind === 'ready' ? (
-                <Box tone='surface' padding={5} radius='md'>
-                    <Stack gap={3}>
-                        <Stack gap={1}>
-                            <Heading level={2} size='sm'>
-                                {words.nearby.title}
-                            </Heading>
-                            <Text size='sm' tone='muted'>
-                                {words.nearby.lede}
-                            </Text>
-                        </Stack>
-                        <NearbyList nearby={live.data.nearby} />
-                    </Stack>
-                </Box>
+                <Part lede={words.nearby.lede} title={words.nearby.title}>
+                    <NearbyList nearby={live.data.nearby} />
+                </Part>
             ) : null}
         </>
     )

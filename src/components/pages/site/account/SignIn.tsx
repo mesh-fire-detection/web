@@ -12,7 +12,7 @@ import {
 import { useSession } from '@components/app/SessionProvider'
 import { Page } from '@components/layout/Page'
 import { TextField } from '@components/shared/forms/Field'
-import { Form, FormActions } from '@components/shared/forms/Form'
+import { Form } from '@components/shared/forms/Form'
 import { Divider, Row, Section, Stack } from '@components/shared/primitives/Layout'
 import { Text } from '@components/shared/typography/Text'
 import { Button, TextLink } from '@components/shared/widgets/Action'
@@ -66,7 +66,7 @@ export function SignInPage() {
 
     return (
         <Page title={copy.title}>
-            <Section width='narrow'>
+            <Section space='sm' width='form'>
                 <Stack gap={5}>
                     {step === 'email' && session.status === 'signed_out' && session.ended ? (
                         <Text role='status' weight={600}>
@@ -117,11 +117,9 @@ export function SignInPage() {
                                     type='email'
                                     value={email}
                                 />
-                                <FormActions>
-                                    <Button loading={busy} type='submit'>
-                                        {copy.email.submit}
-                                    </Button>
-                                </FormActions>
+                                <Button full loading={busy} type='submit'>
+                                    {copy.email.submit}
+                                </Button>
                                 {formError === undefined ? null : (
                                     <Text role='alert' size='sm' tone='dead'>
                                         {formError}

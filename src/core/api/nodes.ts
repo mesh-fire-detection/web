@@ -273,7 +273,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
  * A response stops at 10,000 rows, oldest first, so a truncated one is missing
  * the newest readings. A chatty node falls back to a shorter range.
  */
-const HISTORY_RANGES_MS = [7 * DAY_MS, DAY_MS, DAY_MS / 24] as const
+const HISTORY_RANGES_MS = [30 * DAY_MS, 7 * DAY_MS, DAY_MS, DAY_MS / 24] as const
 
 async function newestRange<Body extends { readonly truncated: boolean }>(
     path: `/${string}`,

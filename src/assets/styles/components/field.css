@@ -263,10 +263,13 @@
 .segmented {
     width: fit-content;
     max-width: 100%;
-    overflow: hidden;
+
+    /* Scrolls rather than cutting off the last options on a narrow screen. */
+    overflow-x: auto;
     border: 1px solid var(--line_strong);
     border-radius: var(--r_sm);
     background: var(--surface_2);
+    scrollbar-width: thin;
 }
 
 .segmented_item {
