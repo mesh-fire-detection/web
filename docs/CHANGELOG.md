@@ -5,6 +5,8 @@ releases are cut is in [RELEASING.md](RELEASING.md).
 
 ## Unreleased
 
+## 0.8.0 — 2026-12-04
+
 Needs nothing new from the backend.
 
 ### Changed
