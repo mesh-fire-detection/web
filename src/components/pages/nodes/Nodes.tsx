@@ -352,7 +352,7 @@ export function NodesPage() {
         <Page title={copy.title}>{null}</Page>
     ) : (
         <Page lede={copy.lede} title={copy.title}>
-            <Section>
+            <Section space='sm'>
                 <ServerTime>
                     <NodeDirectory />
                 </ServerTime>

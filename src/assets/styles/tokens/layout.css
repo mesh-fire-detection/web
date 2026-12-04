@@ -1,8 +1,12 @@
 :root {
     --container: 1180px;
     --container_narrow: 760px;
+
+    /* A form's column: left-aligned with the page title, not centred. */
+    --container_form: 440px;
     --container_wide: 1440px;
     --header_height: 62px;
+    --tab_menu_min: 10rem;
     --header_radio_max: 14rem;
     --icon_hit: 34px;
     --field_action_height: 2.5rem;
@@ -32,6 +36,8 @@
     --bom_cost_width: 7rem;
     --bom_part_width: 40rem;
     --bom_part_viewport_width: 50vw;
+    --bom_qty_width: 5rem;
+    --bom_money_width: 6.5rem;
     --nearby_sidebar: 360px;
     --nearby_activity_height: 24rem;
     --chart_height: 9rem;

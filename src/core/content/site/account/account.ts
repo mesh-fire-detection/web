@@ -2,6 +2,14 @@ import type { AccountContent } from '@core/content/types'
 
 export const accountContent = {
     title: 'Account',
+    tabs: {
+        label: 'Account sections',
+        profile: 'Profile',
+        signIn: 'Sign-in',
+        nodes: 'Nodes',
+        updates: 'Updates',
+        danger: 'Danger zone',
+    },
     details: {
         title: 'Your details',
         name: 'Name',
@@ -42,8 +50,8 @@ export const accountContent = {
             'You can join again later with the same address, as a new account.',
         ],
         start: 'Delete account',
-        confirm: 'Delete my account',
-        confirmNote: 'This cannot be undone.',
+        question: 'Are you sure? Your account is deleted straight away, and this cannot be undone.',
+        confirm: 'Yes, delete my account',
         cancel: 'Cancel',
         onlyAdmin: 'You are the only admin. Make someone else an admin first.',
     },
@@ -53,6 +61,8 @@ export const accountContent = {
         unnamed: 'Unnamed node',
         connect: 'Connect a Node',
         all: 'See every node',
+        count: '{count} nodes on your account.',
+        countOne: 'One node on your account.',
         columns: { name: 'Name', id: 'ID', meshId: 'Mesh ID', hardware: 'Hardware' },
     },
 } as const satisfies AccountContent

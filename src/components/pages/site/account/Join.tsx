@@ -14,7 +14,7 @@ import { fromReport, NodeList } from '@components/account/NodeList'
 import { useSession } from '@components/app/SessionProvider'
 import { Page } from '@components/layout/Page'
 import { TextField } from '@components/shared/forms/Field'
-import { Form, FormActions } from '@components/shared/forms/Form'
+import { Form } from '@components/shared/forms/Form'
 import { Box, Divider, Grid, Row, Section, Stack } from '@components/shared/primitives/Layout'
 import { Heading } from '@components/shared/typography/Heading'
 import { Text } from '@components/shared/typography/Text'
@@ -84,7 +84,7 @@ export function JoinPage() {
     if (signedInNow && viaGoogle) {
         return (
             <Page title={copy.title}>
-                <Section width='narrow'>
+                <Section space='sm' width='form'>
                     <Text tone='muted'>{copy.google.adding}</Text>
                 </Section>
             </Page>
@@ -95,7 +95,7 @@ export function JoinPage() {
     if (nodes.length === 0) {
         return (
             <Page title={copy.title} lede={copy.lede}>
-                <Section width='narrow'>
+                <Section space='sm' width='form'>
                     <Stack gap={5}>
                         <Box padding={5} radius='md'>
                             <Stack gap={4}>
@@ -143,7 +143,7 @@ export function JoinPage() {
 
     return (
         <Page title={copy.title} lede={copy.lede}>
-            <Section>
+            <Section space='sm'>
                 <Stack gap={5}>
                     <Grid columns={2} minColumnWidth={320} gap={6} align='start'>
                         <Box padding={5} radius='md'>
@@ -206,11 +206,9 @@ export function JoinPage() {
                                             <Text size='sm' tone='muted'>
                                                 {copy.form.updates}
                                             </Text>
-                                            <FormActions>
-                                                <Button loading={busy} type='submit'>
-                                                    {copy.form.submit}
-                                                </Button>
-                                            </FormActions>
+                                            <Button full loading={busy} type='submit'>
+                                                {copy.form.submit}
+                                            </Button>
                                             {formError === undefined ? null : (
                                                 <Text role='alert' size='sm' tone='dead'>
                                                     {formError}

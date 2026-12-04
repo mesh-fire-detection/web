@@ -7,7 +7,7 @@ import {
     useCooldown,
 } from '@components/account/flow'
 import { TextField } from '@components/shared/forms/Field'
-import { Form, FormActions } from '@components/shared/forms/Form'
+import { Form } from '@components/shared/forms/Form'
 import { Stack } from '@components/shared/primitives/Layout'
 import { Text } from '@components/shared/typography/Text'
 import { Button } from '@components/shared/widgets/Action'
@@ -135,12 +135,13 @@ export function CodeStep({
                         {copy.resent}
                     </Text>
                 ) : null}
-                <FormActions>
-                    <Button disabled={busy} onClick={onChangeEmail} variant='ghost'>
-                        {copy.changeEmail}
+                <Stack gap={2}>
+                    <Button full loading={busy} type='submit'>
+                        {submitLabel}
                     </Button>
                     <Button
                         disabled={busy || waiting}
+                        full
                         onClick={() => void sendAnother()}
                         variant='secondary'
                     >
@@ -148,10 +149,10 @@ export function CodeStep({
                             ? copy.resendIn.replace('{seconds}', () => String(cooldown.remaining))
                             : copy.resend}
                     </Button>
-                    <Button loading={busy} type='submit'>
-                        {submitLabel}
+                    <Button disabled={busy} full onClick={onChangeEmail} variant='ghost'>
+                        {copy.changeEmail}
                     </Button>
-                </FormActions>
+                </Stack>
                 {formError === undefined ? null : (
                     <Text role='alert' size='sm' tone='dead'>
                         {formError}

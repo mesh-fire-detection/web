@@ -18,9 +18,7 @@ export const updatesContent = {
     },
     account: {
         title: 'Updates',
-        on: 'You get occasional project updates by email.',
-        off: "You don't get project updates.",
         turnOn: 'Send me occasional project updates by email.',
-        turnOff: 'Stop updates',
+        failed: 'That did not save. Try again in a moment.',
     },
 } as const satisfies UpdatesContent

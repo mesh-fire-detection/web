@@ -74,6 +74,23 @@ export function useCooldown(): { readonly remaining: number; readonly restart: (
  * `done` and `refused` are paths on this site, where Google sends the person
  * back signed in or turned away.
  */
+/**
+ * Going to Google leaves this page busy on purpose. Backing out of Google
+ * brings the page back from the browser's cache exactly as it was left, still
+ * busy, so `clear` runs when that happens.
+ */
+export function useBackFromRedirect(clear: () => void): void {
+    useEffect(() => {
+        const onShow = (event: PageTransitionEvent) => {
+            if (event.persisted) clear()
+        }
+        window.addEventListener('pageshow', onShow)
+        return () => {
+            window.removeEventListener('pageshow', onShow)
+        }
+    }, [clear])
+}
+
 export function useGoogle(options: {
     readonly done: string
     readonly refused: string
@@ -85,6 +102,11 @@ export function useGoogle(options: {
 } {
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState<string | undefined>()
+    useBackFromRedirect(
+        useCallback(() => {
+            setBusy(false)
+        }, [])
+    )
 
     const start = async () => {
         setError(undefined)

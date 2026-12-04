@@ -77,6 +77,10 @@ export function Footer() {
                             <TextLink to='/terms' tone='quiet' size='xs'>
                                 Terms
                             </TextLink>
+                            {' · '}
+                            <TextLink to={SITE.contact} tone='quiet' size='xs'>
+                                {SITE.contact.replace('mailto:', '')}
+                            </TextLink>
                         </Text>
                         <Text as='span' size='xs' tone='faint'>
                             © {year} {SITE.name} · v{VERSION}

@@ -270,11 +270,9 @@ export type UpdatesContent = {
     }
     readonly account: {
         readonly title: string
-        readonly on: string
-        readonly off: string
         /** Recorded by the backend as consent; keep identical to its `ACCOUNT_CONSENT`. */
         readonly turnOn: string
-        readonly turnOff: string
+        readonly failed: string
     }
 }
 
@@ -303,6 +301,14 @@ export type CodeStepContent = {
 
 export type AccountContent = {
     readonly title: string
+    readonly tabs: {
+        readonly label: string
+        readonly profile: string
+        readonly signIn: string
+        readonly nodes: string
+        readonly updates: string
+        readonly danger: string
+    }
     readonly details: {
         readonly title: string
         readonly name: string
@@ -339,8 +345,8 @@ export type AccountContent = {
         readonly title: string
         readonly body: readonly string[]
         readonly start: string
+        readonly question: string
         readonly confirm: string
-        readonly confirmNote: string
         readonly cancel: string
         readonly onlyAdmin: string
     }
@@ -350,6 +356,8 @@ export type AccountContent = {
         readonly unnamed: string
         readonly connect: string
         readonly all: string
+        readonly count: string
+        readonly countOne: string
         readonly columns: {
             readonly name: string
             readonly id: string

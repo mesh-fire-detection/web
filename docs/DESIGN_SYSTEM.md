@@ -49,7 +49,9 @@ do not add free-form visual values when a named variant can express the need.
 
 `Container` sets the page width (`default`, `narrow`, or `wide`). `Section`
 controls vertical rhythm (`none`, `sm`, `md`, `lg`), surface tone, border, and
-optional grid background. Use `Stack`, `Row`, and `Grid` for composition;
+optional grid background. Reading pages, whose sections open with a heading, use
+`md`. Pages that open straight into a tool, a form or tabs (sign-in, account, a
+node, `/connect`) use `sm`, so the page title stays close to what it names. Use `Stack`, `Row`, and `Grid` for composition;
 `Box` provides a shared surface with token-based padding, tone, radius, border,
 semantic accent, and an optional lift-on-hover treatment. `Divider`, `Spacer`,
 and `ScrollArea` cover common layout details; a `Divider` with a `label` puts
@@ -76,6 +78,13 @@ sizes are `sm`, `md`, and `lg`. `TextLink` supports `link`, `quiet`, and `fire`
 tones. `NavLink` handles active routes. Use `IconLink`, `BareButton`, and
 `LinkCard` only for their documented icon-only, unstyled region, and whole-card
 cases. `SkipLink` is the keyboard skip-to-content control.
+
+`TabNav` splits one page into sections, with the open one in `?tab=` and read back
+by `useTab`; the first tab is the page's own address. Its tabs are links, so one
+can be shared or opened in a new browser tab. However many there are, they stay
+on one row: those that do not fit go into a More menu at its end, and the open tab
+always stays on the row. Use it for a page's sections and `SegmentedField` for a choice
+between a few values, such as units.
 
 ### Fields
 

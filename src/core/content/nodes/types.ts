@@ -90,7 +90,10 @@ export type NodeContent = {
         | 'activity'
         | 'noActivity'
     > & { readonly eventKinds: Words<'connected' | 'disconnected' | 'restarted' | 'malformed'> }
-    readonly readings: Words<'loading' | 'failed' | 'sensors' | 'range'>
+    readonly tabs: Words<'label' | 'overview' | 'sensors' | 'power' | 'network' | 'details'>
+    readonly readings: Words<
+        'loading' | 'failed' | 'sensors' | 'power' | 'empty' | 'powerEmpty' | 'range'
+    >
     readonly edit: Words<
         | 'open'
         | 'title'

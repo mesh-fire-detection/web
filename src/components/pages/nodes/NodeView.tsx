@@ -20,7 +20,14 @@ import {
 } from '@components/pages/nodes/listing'
 import { NodeEditor } from '@components/pages/nodes/NodeEditor'
 import { NodePathView } from '@components/pages/nodes/NodePath'
-import { NodeTelemetry } from '@components/pages/nodes/NodeTelemetry'
+import {
+    PowerView,
+    ReadingsStatus,
+    ReportedDetails,
+    SensorsView,
+    useServerReadings,
+} from '@components/pages/nodes/NodeTelemetry'
+import { TabNav, type TabOption, useTab } from '@components/shared/navigation/TabNav'
 import { DescriptionItem, DescriptionList } from '@components/shared/page/List'
 import { Box, Grid, Row, Section, Stack } from '@components/shared/primitives/Layout'
 import { Heading } from '@components/shared/typography/Heading'
@@ -61,18 +68,13 @@ function UseLine({ node, now }: { readonly node: Node; readonly now: boolean }) 
                 {copy.use[nodeUse(node)].body}
                 {before ? ` ${copy.connectedHere}.` : null}
             </Text>
-            <Row gap={3}>
-                {onMap === null ? null : (
+            {onMap === null ? null : (
+                <Row gap={3}>
                     <ButtonLink size='sm' to={onMap} variant='secondary'>
                         {copy.viewOnMap}
                     </ButtonLink>
-                )}
-                {node.mine ? (
-                    <ButtonLink size='sm' to='/connect' variant='secondary'>
-                        {copy.openConnect}
-                    </ButtonLink>
-                ) : null}
-            </Row>
+                </Row>
+            )}
         </Stack>
     )
 }
@@ -304,6 +306,113 @@ function Details({ details }: { readonly details: NonNullable<Node['details']> }
     )
 }
 
+const TAB_OPTIONS = [
+    { value: 'overview', label: copy.tabs.overview },
+    { value: 'sensors', label: copy.tabs.sensors },
+    { value: 'power', label: copy.tabs.power },
+    { value: 'network', label: copy.tabs.network },
+    { value: 'details', label: copy.tabs.details },
+] as const satisfies readonly [TabOption<string>, ...TabOption<string>[]]
+
+/**
+ * A node's page, one part at a time: an overview, its sensors, its power, how
+ * it reaches the server, and the rest. The open tab is in the address, so a
+ * link can point at one. Readings load once for every tab.
+ */
+function NodeSections({
+    node,
+    now,
+    here,
+    editing,
+    saved,
+    onEdit,
+    onEditDone,
+}: {
+    readonly node: Node
+    readonly now: number
+    readonly here: boolean
+    readonly editing: boolean
+    readonly saved: boolean
+    readonly onEdit: () => void
+    /** With the saved node, or nothing when the edit was cancelled. */
+    readonly onEditDone: (updated?: Node) => void
+}) {
+    const tab = useTab(TAB_OPTIONS)
+    const { nearby, backups } = useServerReadings(node)
+    const loaded = nearby === null || nearby === 'failed' ? null : nearby
+
+    return (
+        <Stack gap={5}>
+            <TabNav current={tab} label={copy.tabs.label} tabs={TAB_OPTIONS} />
+            {tab === 'overview' ? (
+                <Box tone='surface' padding={5} radius='md'>
+                    <Stack gap={5}>
+                        <UseLine node={node} now={here} />
+                        <Identity node={node} now={now} />
+                    </Stack>
+                </Box>
+            ) : null}
+            {tab === 'sensors' ? (
+                loaded === null ? (
+                    <ReadingsStatus nearby={nearby === 'failed' ? 'failed' : null} />
+                ) : (
+                    <SensorsView nearby={loaded} />
+                )
+            ) : null}
+            {tab === 'power' ? (
+                loaded === null ? (
+                    <ReadingsStatus nearby={nearby === 'failed' ? 'failed' : null} />
+                ) : (
+                    <PowerView nearby={loaded} node={node} />
+                )
+            ) : null}
+            {tab === 'network' ? <NodePathView node={node} /> : null}
+            {tab === 'details' ? (
+                <Stack gap={4}>
+                    <Box tone='surface' padding={5} radius='md'>
+                        <DeploymentRecord node={node} />
+                    </Box>
+                    {node.details === null ? null : (
+                        <Box tone='surface' padding={5} radius='md'>
+                            <Owners owners={node.details.owners} />
+                        </Box>
+                    )}
+                    {editing ? (
+                        <NodeEditor
+                            node={node}
+                            onCancel={() => {
+                                onEditDone()
+                            }}
+                            onSaved={onEditDone}
+                        />
+                    ) : node.details === null ? null : (
+                        <Box tone='surface' padding={5} radius='md'>
+                            <Stack gap={4}>
+                                <Details details={node.details} />
+                                <Row gap={3}>
+                                    <Button onClick={onEdit} variant='secondary'>
+                                        {copy.edit.open}
+                                    </Button>
+                                    {saved ? (
+                                        <Text role='status' size='sm' tone='live'>
+                                            {copy.edit.saved}
+                                        </Text>
+                                    ) : null}
+                                </Row>
+                            </Stack>
+                        </Box>
+                    )}
+                    {loaded === null ? (
+                        <ReadingsStatus nearby={nearby === 'failed' ? 'failed' : null} />
+                    ) : (
+                        <ReportedDetails backups={backups} nearby={loaded} node={node} />
+                    )}
+                </Stack>
+            ) : null}
+        </Stack>
+    )
+}
+
 function NodeBody({ id }: { readonly id: string }) {
     const radio = useRadioSnapshot()
     const [editing, setEditing] = useState(false)
@@ -325,7 +434,7 @@ function NodeBody({ id }: { readonly id: string }) {
     if (live.kind !== 'ready') {
         return (
             <Page title={copy.title}>
-                <Section width='narrow'>
+                <Section space='sm' width='narrow'>
                     <Stack gap={5}>
                         {back}
                         {live.kind === 'loading' ? (
@@ -376,64 +485,34 @@ function NodeBody({ id }: { readonly id: string }) {
                         {back}
                         <Updated at={live.at} />
                     </Row>
+                    {node.mine ? (
+                        <Row>
+                            <ButtonLink to='/connect'>{copy.openConnect}</ButtonLink>
+                        </Row>
+                    ) : null}
                 </Stack>
             }
             title={node.name}
         >
-            <Section>
-                <Stack gap={4}>
-                    <Box tone='surface' padding={5} radius='md'>
-                        <Stack gap={5}>
-                            <UseLine node={node} now={here} />
-                            <Identity node={node} now={now} />
-                        </Stack>
-                    </Box>
-                    <NodePathView node={node} />
-                    <NodeTelemetry node={node} />
-                    <Box tone='surface' padding={5} radius='md'>
-                        <DeploymentRecord node={node} />
-                    </Box>
-                    {node.details === null ? null : (
-                        <Box tone='surface' padding={5} radius='md'>
-                            <Owners owners={node.details.owners} />
-                        </Box>
-                    )}
-                    {editing ? (
-                        <NodeEditor
-                            node={node}
-                            onCancel={() => {
-                                setEditing(false)
-                            }}
-                            onSaved={(updated) => {
-                                replace(updated)
-                                setEditing(false)
-                                setSaved(true)
-                            }}
-                        />
-                    ) : node.details === null ? null : (
-                        <Box tone='surface' padding={5} radius='md'>
-                            <Stack gap={4}>
-                                <Details details={node.details} />
-                                <Row gap={3}>
-                                    <Button
-                                        onClick={() => {
-                                            setSaved(false)
-                                            setEditing(true)
-                                        }}
-                                        variant='secondary'
-                                    >
-                                        {copy.edit.open}
-                                    </Button>
-                                    {saved ? (
-                                        <Text role='status' size='sm' tone='live'>
-                                            {copy.edit.saved}
-                                        </Text>
-                                    ) : null}
-                                </Row>
-                            </Stack>
-                        </Box>
-                    )}
-                </Stack>
+            <Section space='sm'>
+                <NodeSections
+                    editing={editing}
+                    here={here}
+                    node={node}
+                    now={now}
+                    onEdit={() => {
+                        setSaved(false)
+                        setEditing(true)
+                    }}
+                    onEditDone={(updated) => {
+                        if (updated !== undefined) {
+                            replace(updated)
+                            setSaved(true)
+                        }
+                        setEditing(false)
+                    }}
+                    saved={saved}
+                />
             </Section>
         </Page>
     )

@@ -201,6 +201,11 @@
     max-width: var(--container_wide);
 }
 
+/* Page width, so it lines up with the title; its contents stay one form wide. */
+.container_form > * {
+    max-width: var(--container_form);
+}
+
 @media (width <= 640px) {
     .container {
         padding-inline: var(--s_4);

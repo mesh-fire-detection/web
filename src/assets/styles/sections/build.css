@@ -3,6 +3,16 @@
     width: min(var(--bom_part_viewport_width), var(--bom_part_width));
 }
 
+/* Fixed, so Qty, Price and Running stay put when another node type is picked. */
+.bom_table .table_cell:nth-child(3) {
+    width: var(--bom_qty_width);
+}
+
+.bom_table .table_cell:nth-child(4),
+.bom_table .table_cell:nth-child(5) {
+    width: var(--bom_money_width);
+}
+
 .bom_metrics > .metric {
     align-items: flex-end;
     text-align: right;
@@ -359,6 +369,54 @@
 .nearby_history {
     padding-top: var(--s_5);
     border-top: 1px solid var(--line);
+}
+
+/*
+ * The open tile's history sits right after it and spans the row below it; dense
+ * placement lets the tiles after it close up the rest of the tile's row first.
+ */
+.nearby_tiles {
+    grid-auto-flow: row dense;
+}
+
+/* A small phone fits two tiles to a row, as a glance at several readings. */
+@media (width <= 480px) {
+    .nearby_panel {
+        padding: var(--s_4);
+    }
+
+    .nearby_tiles .nearby_tile {
+        padding: var(--s_3);
+    }
+}
+
+/* Narrow, the tiles and their history are one column; wide, they sit side by side. */
+.nearby_split {
+    min-width: 0;
+}
+
+/* Wide: tiles on the left, and the history beside them, staying in view as they scroll. */
+.nearby_split_wide {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: start;
+    gap: var(--s_6);
+}
+
+.nearby_split_chart {
+    position: sticky;
+    top: calc(var(--header_height) + var(--s_4));
+}
+
+.nearby_split_chart > .nearby_history {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.nearby_tiles > .nearby_history {
+    grid-column: 1 / -1;
+    padding-top: var(--s_3);
+    padding-bottom: var(--s_3);
 }
 
 .nearby_reading:focus-visible {

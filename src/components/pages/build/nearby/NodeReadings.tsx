@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 import { Age, SensorStatus, Timestamp } from '@components/pages/build/nearby/Indicators'
 import { DescriptionItem, DescriptionList } from '@components/shared/page/List'
@@ -7,7 +7,7 @@ import { Pressable } from '@components/shared/primitives/Pressable'
 import { Heading } from '@components/shared/typography/Heading'
 import { Text } from '@components/shared/typography/Text'
 import { Metric } from '@components/shared/widgets/Badge'
-import { LineChart, Sparkline } from '@components/shared/widgets/LineChart'
+import { LineChart } from '@components/shared/widgets/LineChart'
 import type { Power } from '@core/api/nodes'
 import { nearbyDetailsContent as copy } from '@core/content/build/nearby/nodeDetails'
 import { sensorGuideContent as guide } from '@core/content/build/nearby/sensorGuide'
@@ -49,15 +49,12 @@ function Tile({
     value,
     tone = 'default',
     size = 'lg',
-    spark,
     children,
 }: {
     readonly label: string
     readonly value: string
     readonly tone?: Tone | undefined
     readonly size?: 'md' | 'lg' | undefined
-    /** History drawn small under the note: a tile with one shows it can be charted. */
-    readonly spark?: readonly Sample[] | undefined
     readonly children: ReactNode
 }) {
     return (
@@ -67,7 +64,6 @@ function Tile({
                 <Text as='div' size='2xs' tone='faint' clamp={2} className='nearby_tile_note'>
                     {children}
                 </Text>
-                {spark === undefined ? null : <Sparkline points={spark} />}
             </Stack>
         </Box>
     )
@@ -124,7 +120,7 @@ function TrendLine({
     )
 }
 
-/** A fixed clock time: ages are shown once per sensor group, not on every tile. */
+/** A fixed clock time: when the node measured it, or when it arrived if the node could not say. */
 function ReadingTime({ reading }: { readonly reading: Reading }) {
     return (
         <>
@@ -135,26 +131,63 @@ function ReadingTime({ reading }: { readonly reading: Reading }) {
     )
 }
 
+const takenAt = (reading: Reading) => reading.measuredAt ?? reading.receivedAt
+
+/**
+ * When a group's newest reading was taken, as a date and time. A group's
+ * readings arrive together, so this is said once for the group rather than
+ * repeated on every tile.
+ */
+function GroupTime({
+    node,
+    metrics,
+}: {
+    readonly node: NearbyNode
+    readonly metrics: readonly string[]
+}) {
+    const newest = metrics
+        .map((metric) => node.readings[metric])
+        .filter((reading) => reading !== undefined)
+        .toSorted((a, b) => takenAt(b) - takenAt(a))[0]
+    const sampled = Math.max(
+        ...metrics.map((metric) => node.history[metric]?.at(-1)?.at ?? -Infinity)
+    )
+    return newest === undefined && !Number.isFinite(sampled) ? null : (
+        <Text as='div' size='xs' tone='faint'>
+            {newest === undefined ? <Timestamp time={sampled} /> : <ReadingTime reading={newest} />}
+        </Text>
+    )
+}
+
 type Picker = {
     readonly active: string
     readonly onSelect: (metric: string) => void
 }
 
-/** Any reading: a button that shows its history in the panel below. */
+/** Any reading: a button that opens its history right under its row. */
 function Pick({
     metric,
     active,
     onSelect,
+    historyId,
+    tileRef,
     children,
-}: Picker & { readonly metric: string; readonly children: ReactNode }) {
+}: Picker & {
+    readonly metric: string
+    readonly historyId: string
+    readonly tileRef: (element: HTMLButtonElement | null) => void
+    readonly children: ReactNode
+}) {
     return (
         <Pressable
             className='bare nearby_reading'
             pressed={active === metric}
+            ariaControls={active === metric ? historyId : undefined}
             accessibleLabel={metricLabel(metric)}
             onActivate={() => {
                 onSelect(metric)
             }}
+            ref={tileRef}
         >
             {children}
         </Pressable>
@@ -166,15 +199,12 @@ function Pick({
  * Offline, it is the last level reported, with no claim about being plugged in.
  */
 function ServerBatteryTile({
-    node,
     power,
     offline,
 }: {
-    readonly node: NearbyNode
     readonly power: Power
     readonly offline: boolean
 }) {
-    const metric = 'deviceMetrics.batteryLevel'
     const value =
         power.battery === 'none'
             ? copy.panel.noBattery
@@ -193,7 +223,6 @@ function ServerBatteryTile({
                       : batteryTone(power.batteryPct)
             }
             size='md'
-            spark={node.history[metric] ?? []}
         >
             {!offline && power.pluggedIn ? (
                 <Text as='span' size='inherit' tone='inherit' weight={600}>
@@ -226,7 +255,6 @@ function BatteryTile({ node }: { readonly node: NearbyNode }) {
             value={value}
             tone={missing || percent === null ? 'muted' : batteryTone(percent)}
             size='md'
-            spark={node.history[metric] ?? []}
         >
             {powered ? (
                 <Text as='span' size='inherit' tone='inherit' weight={600}>
@@ -254,7 +282,6 @@ function VoltageTile({ node }: { readonly node: NearbyNode }) {
             value={latest === undefined || missing ? '—' : formatNumber(latest, 'V')}
             tone={latest === undefined || missing ? 'muted' : 'default'}
             size='md'
-            spark={samples}
         >
             {latest === undefined ? (
                 copy.notReported
@@ -283,20 +310,8 @@ function SensorTile({ node, metric }: { readonly node: NearbyNode; readonly metr
             value={reading ? readingValue(reading) : last ? metricValue(metric, last.value) : '—'}
             tone={reading || last ? 'default' : 'muted'}
             size='md'
-            spark={samples}
         >
-            {reading ? (
-                <>
-                    <div>
-                        <ReadingTime reading={reading} />
-                    </div>
-                    <TrendLine metric={metric} samples={samples} />
-                </>
-            ) : last ? (
-                <Timestamp time={last.at} />
-            ) : (
-                copy.notReported
-            )}
+            {reading || last ? <TrendLine metric={metric} samples={samples} /> : copy.notReported}
         </Tile>
     )
 }
@@ -321,10 +336,21 @@ function groupMetrics(node: NearbyNode, prefix: string): string[] {
     return [...expected, ...extra].filter((metric) => seen(node, metric))
 }
 
-function Group({ title, children }: { readonly title: ReactNode; readonly children: ReactNode }) {
+function Group({
+    title,
+    time,
+    children,
+}: {
+    readonly title: ReactNode
+    readonly time?: ReactNode
+    readonly children: ReactNode
+}) {
     return (
         <Stack gap={3}>
-            {title}
+            <Stack gap={1}>
+                {title}
+                {time}
+            </Stack>
             {children}
         </Stack>
     )
@@ -337,6 +363,11 @@ function GroupTitle({ children }: { readonly children: string }) {
         </Text>
     )
 }
+
+/** From this width the tiles and the history sit side by side; narrower, the history opens under its tile. */
+const WIDE_PANEL = 760
+/** The window width at which a page's panel is about that wide, before it can be measured. */
+const WIDE_WINDOW = 1100
 
 /**
  * The readings a node has reported, sensors first and power after, as tiles
@@ -356,6 +387,8 @@ export function ReadingsPanel({
     power,
     offline = false,
     footnote,
+    part = 'all',
+    empty,
 }: Picker & {
     readonly node: NearbyNode
     /** The selected metric's history. */
@@ -369,82 +402,160 @@ export function ReadingsPanel({
     /** The node is offline, so its power is what it last said, not what it is doing. */
     readonly offline?: boolean
     readonly footnote?: ReactNode
+    /** A node's page shows sensors and power as separate panels; /connect shows both in one. */
+    readonly part?: 'all' | 'sensors' | 'power'
+    /** What to say when there is nothing to show, in place of the general wording. */
+    readonly empty?: string
 }) {
-    const picker = { active, onSelect }
-    const sensors = SENSOR_GROUPS.map(({ group, prefix }) => ({
-        group,
-        metrics: groupMetrics(node, prefix),
-    }))
-    const powerMetrics = POWER_METRICS.filter((metric) => seen(node, metric))
-    const anything = powerMetrics.length > 0 || sensors.some(({ metrics }) => metrics.length > 0)
+    const sensors =
+        part === 'power'
+            ? []
+            : SENSOR_GROUPS.map(({ group, prefix }) => ({
+                  group,
+                  metrics: groupMetrics(node, prefix),
+              }))
+    const powerMetrics =
+        part === 'sensors' ? [] : POWER_METRICS.filter((metric) => seen(node, metric))
+    const shown = [...powerMetrics, ...sensors.flatMap(({ metrics }) => metrics)]
+    const anything = shown.length > 0
+    const historyId = useId()
+    const historyRef = useRef<HTMLDivElement>(null)
+    const tilesRef = useRef(new Map<string, HTMLButtonElement>())
+    /** Where the tile just picked was on screen, to keep it there as the chart moves. */
+    const anchorRef = useRef<{ readonly metric: string; readonly top: number } | null>(null)
+
+    useLayoutEffect(() => {
+        const picked = anchorRef.current
+        anchorRef.current = null
+        const tile = tilesRef.current.get(active)
+        if (tile === undefined || picked?.metric !== active) return
+        // The chart left a row above the tile, or arrived above it: keep the tile under the
+        // finger, then bring the chart into view if it is not already.
+        const moved = tile.getBoundingClientRect().top - picked.top
+        if (moved !== 0) window.scrollBy({ top: moved })
+        const chart = historyRef.current
+        if (chart !== null && typeof chart.scrollIntoView === 'function') {
+            chart.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+        }
+    }, [active])
+
+    const splitRef = useRef<HTMLDivElement>(null)
+    // A guess from the window until the panel is measured, so a desktop opens side by side.
+    const [wide, setWide] = useState(
+        () => typeof window !== 'undefined' && window.innerWidth >= WIDE_WINDOW
+    )
+    useEffect(() => {
+        const split = splitRef.current
+        if (split === null || typeof ResizeObserver === 'undefined') return
+        const observer = new ResizeObserver(() => {
+            setWide(split.clientWidth >= WIDE_PANEL)
+        })
+        observer.observe(split)
+        return () => {
+            observer.disconnect()
+        }
+    }, [])
+
+    const pick = (metric: string) => {
+        const tile = tilesRef.current.get(metric)
+        anchorRef.current =
+            tile === undefined ? null : { metric, top: tile.getBoundingClientRect().top }
+        onSelect(metric)
+    }
+    const inline = shown.includes(active)
+    const chart = (
+        <div className='nearby_history' id={historyId} key='history' ref={historyRef}>
+            <MetricHistoryStats metric={active} history={history} />
+        </div>
+    )
+    /** Tiles, with the open one's history right after it, spanning the row below it. */
+    const tileGrid = (metrics: readonly string[], tile: (metric: string) => ReactNode) => (
+        <Grid minColumnWidth={128} gap={3} className='nearby_tiles'>
+            {metrics.map((metric) => [
+                <Pick
+                    key={metric}
+                    metric={metric}
+                    active={active}
+                    onSelect={pick}
+                    historyId={historyId}
+                    tileRef={(element) => {
+                        if (element === null) tilesRef.current.delete(metric)
+                        else tilesRef.current.set(metric, element)
+                    }}
+                >
+                    {tile(metric)}
+                </Pick>,
+                metric === active && !wide ? chart : null,
+            ])}
+        </Grid>
+    )
     return (
-        <Box tone='surface' padding={5} radius='md'>
+        <Box tone='surface' padding={5} radius='md' className='nearby_panel'>
             <Stack gap={5}>
                 <Stack gap={1}>
                     <Heading level={headingLevel} size='sm'>
                         {title}
                     </Heading>
                     <Text size='sm' tone='muted'>
-                        {anything ? copy.panel.pick : copy.panel.groupEmpty}
+                        {anything ? copy.panel.pick : (empty ?? copy.panel.groupEmpty)}
                     </Text>
                 </Stack>
-                {sensors.map(({ group, metrics }) =>
-                    !showStatus && metrics.length === 0 ? null : (
-                        <Group
-                            key={group}
-                            title={
-                                showStatus ? (
-                                    <SensorStatus node={node} group={group} />
-                                ) : (
-                                    <GroupTitle>{copy.sensors[group]}</GroupTitle>
-                                )
-                            }
-                        >
-                            {metrics.length === 0 ? null : (
-                                <Grid minColumnWidth={160} gap={3}>
-                                    {metrics.map((metric) => (
-                                        <Pick key={metric} metric={metric} {...picker}>
-                                            <SensorTile node={node} metric={metric} />
-                                        </Pick>
-                                    ))}
-                                </Grid>
-                            )}
-                        </Group>
-                    )
-                )}
-                {powerMetrics.length === 0 ? null : (
-                    <Group title={<GroupTitle>{copy.panel.power}</GroupTitle>}>
-                        <Grid minColumnWidth={160} gap={3}>
-                            {powerMetrics.map((metric) => (
-                                <Pick key={metric} metric={metric} {...picker}>
-                                    {metric === 'deviceMetrics.batteryLevel' ? (
+                <div className={cx('nearby_split', wide && 'nearby_split_wide')} ref={splitRef}>
+                    <Stack gap={5} minWidth0>
+                        {sensors.map(({ group, metrics }) =>
+                            !showStatus && metrics.length === 0 ? null : (
+                                <Group
+                                    key={group}
+                                    title={
+                                        showStatus ? (
+                                            <SensorStatus node={node} group={group} />
+                                        ) : (
+                                            <GroupTitle>{copy.sensors[group]}</GroupTitle>
+                                        )
+                                    }
+                                    time={<GroupTime node={node} metrics={metrics} />}
+                                >
+                                    {metrics.length === 0
+                                        ? null
+                                        : tileGrid(metrics, (metric) => (
+                                              <SensorTile node={node} metric={metric} />
+                                          ))}
+                                </Group>
+                            )
+                        )}
+                        {powerMetrics.length === 0 ? null : (
+                            <Group
+                                title={
+                                    part === 'all' ? (
+                                        <GroupTitle>{copy.panel.power}</GroupTitle>
+                                    ) : null
+                                }
+                            >
+                                {tileGrid(powerMetrics, (metric) =>
+                                    metric === 'deviceMetrics.batteryLevel' ? (
                                         power === undefined || power === null ? (
                                             <BatteryTile node={node} />
                                         ) : (
-                                            <ServerBatteryTile
-                                                node={node}
-                                                power={power}
-                                                offline={offline}
-                                            />
+                                            <ServerBatteryTile power={power} offline={offline} />
                                         )
                                     ) : (
                                         <VoltageTile node={node} />
-                                    )}
-                                </Pick>
-                            ))}
-                        </Grid>
-                    </Group>
-                )}
-                {footnote === undefined ? null : (
-                    <Text size='xs' tone='faint'>
-                        {footnote}
-                    </Text>
-                )}
-                {anything ? (
-                    <div className='nearby_history'>
-                        <MetricHistoryStats metric={active} history={history} />
-                    </div>
-                ) : null}
+                                    )
+                                )}
+                            </Group>
+                        )}
+                        {footnote === undefined || !anything ? null : (
+                            <Text size='xs' tone='faint'>
+                                {footnote}
+                            </Text>
+                        )}
+                        {/* A reading picked from outside the tiles still has its history here. */}
+                        {anything && part === 'all' && !inline && !wide ? chart : null}
+                    </Stack>
+                    {wide && anything && (part === 'all' || inline) ? (
+                        <div className='nearby_split_chart'>{chart}</div>
+                    ) : null}
+                </div>
             </Stack>
         </Box>
     )

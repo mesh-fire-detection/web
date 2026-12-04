@@ -147,7 +147,7 @@ export function Grid({
     )
 }
 
-/** Centred page-width column. */
+/** Centred page-width column. `form` keeps page width but holds its contents to one form's width, left-aligned. */
 export function Container({
     children,
     width = 'default',
@@ -155,7 +155,7 @@ export function Container({
     as = 'div',
 }: {
     children: ReactNode
-    width?: 'default' | 'narrow' | 'wide' | undefined
+    width?: 'default' | 'narrow' | 'wide' | 'form' | undefined
     className?: string | undefined
     as?: 'div' | 'section' | 'header' | 'footer' | 'nav' | 'main' | undefined
 }) {
@@ -185,7 +185,7 @@ export function Section({
     tone?: 'default' | 'raised' | 'sunken' | undefined
     grid?: boolean | undefined
     bordered?: boolean | undefined
-    width?: 'default' | 'narrow' | 'wide' | undefined
+    width?: 'default' | 'narrow' | 'wide' | 'form' | undefined
     id?: string | undefined
     labelledBy?: string | undefined
 }) {

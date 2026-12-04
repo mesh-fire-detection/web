@@ -231,3 +231,109 @@
     background: var(--fire);
     content: '';
 }
+
+/* The sections of a page (TabNav): what does not fit goes into a More menu. */
+.tab_nav {
+    position: relative;
+    min-width: 0;
+    border-bottom: 1px solid var(--line_strong);
+}
+
+.tab_nav_row {
+    display: flex;
+    overflow: hidden;
+    gap: var(--s_1);
+}
+
+/* Measures every tab at its natural width, out of sight and out of the way. */
+.tab_nav_measure {
+    display: flex;
+    visibility: hidden;
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.tab_nav_item {
+    position: relative;
+    flex: none;
+    padding: var(--s_3) var(--s_3);
+    background: none;
+    color: var(--text_3);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 120ms var(--ease);
+}
+
+.tab_nav_more {
+    display: inline-flex;
+    align-items: center;
+    margin-left: auto;
+    gap: var(--s_1);
+    border: 0;
+    cursor: pointer;
+}
+
+.tab_nav_more[aria-expanded='true'] {
+    color: var(--text);
+}
+
+.tab_nav_menu {
+    display: flex;
+    z-index: 10;
+    position: absolute;
+    top: calc(100% + var(--s_1));
+    right: 0;
+    flex-direction: column;
+    min-width: var(--tab_menu_min);
+    padding: var(--s_1);
+    border: 1px solid var(--line_strong);
+    border-radius: var(--r_sm);
+    background: var(--surface_2);
+    box-shadow: var(--shadow_lg);
+}
+
+.tab_nav_menu_item {
+    padding: var(--s_2) var(--s_3);
+    border-radius: var(--r_sm);
+    color: var(--text_2);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.tab_nav_menu_item:hover {
+    background: var(--surface_3);
+    color: var(--text);
+}
+
+.tab_nav_menu_item:focus-visible {
+    outline: var(--focus_width) solid var(--fire);
+    outline-offset: calc(var(--focus_width) * -1);
+}
+
+.tab_nav_item:hover {
+    color: var(--text_2);
+}
+
+.tab_nav_item:focus-visible {
+    outline: var(--focus_width) solid var(--fire);
+    outline-offset: calc(var(--focus_width) * -1);
+}
+
+.tab_nav_item_on,
+.tab_nav_item_on:hover {
+    color: var(--fire);
+}
+
+.tab_nav_item_on::after {
+    position: absolute;
+    right: var(--s_3);
+    bottom: 0;
+    left: var(--s_3);
+    height: 2px;
+    background: var(--fire);
+    content: '';
+}

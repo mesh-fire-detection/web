@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { SessionProvider } from '@components/app/SessionProvider'
 import { UnitsProvider } from '@components/app/UnitsProvider'
@@ -48,13 +48,14 @@ describe('Node view', () => {
     })
 
     it('shows someone else’s node approximately, with no details and no editing', async () => {
+        const user = userEvent.setup()
         stubApi({
             [SESSION]: SIGNED_IN,
             'GET /v1/nodes/sen-01': json({ node: RIDGE }),
             'GET /v1/nodes/sen-01/readings': NO_READINGS,
             'GET /v1/nodes/sen-01/metrics': NO_METRICS,
         })
-        renderAt('/nodes/sen-01')
+        renderAt('/nodes/sen-01?tab=details')
 
         // The first page this file renders: importing it can take a while under a full run.
         expect(
@@ -71,11 +72,14 @@ describe('Node view', () => {
             )
         ).toBeDefined()
         expect(screen.queryByRole('button', { name: 'Edit node' })).toBeNull()
-        expect(screen.queryByText('Details')).toBeNull()
+        expect(screen.queryByRole('heading', { name: 'Details' })).toBeNull()
         expect(screen.queryByText('Yours')).toBeNull()
         expect(screen.queryByRole('heading', { name: 'Owners' })).toBeNull()
-        expect(await screen.findByRole('heading', { name: 'Readings' })).toBeDefined()
         expect(screen.queryByRole('link', { name: 'Open in Connect' })).toBeNull()
+
+        await user.click(screen.getByRole('link', { name: 'Sensors' }))
+        expect(await screen.findByRole('heading', { name: 'Sensors' })).toBeDefined()
+        expect(screen.getByText('No data from this node in the last 30 days.')).toBeDefined()
     })
 
     it('fills the /connect view from the server, with the latest reading and its history', async () => {
@@ -105,21 +109,28 @@ describe('Node view', () => {
                 }),
             ],
         })
-        renderAt('/nodes/sen-01')
+        renderAt('/nodes/sen-01?tab=sensors')
+        const tiles = () =>
+            screen
+                .getAllByRole('button')
+                .map((button) => button.getAttribute('aria-label'))
+                .filter((label) =>
+                    ['Temperature', 'Battery', 'Voltage', 'IAQ'].includes(label ?? '')
+                )
 
         expect(await screen.findAllByText('12.25 °C')).not.toHaveLength(0)
-        expect(screen.getByText('88 %')).toBeDefined()
         expect(screen.queryByText('Signal')).toBeNull()
-        // Sensors first, then power, and only what the node reported.
-        const tiles = screen
-            .getAllByRole('button')
-            .map((button) => button.getAttribute('aria-label'))
-            .filter((label) => ['Temperature', 'Battery', 'Voltage', 'IAQ'].includes(label ?? ''))
-        expect(tiles).toEqual(['Temperature', 'Battery', 'Voltage'])
+        // Only what the node reported, and power has a tab of its own.
+        expect(tiles()).toEqual(['Temperature'])
         await user.click(screen.getByRole('button', { name: 'Temperature' }))
         expect(screen.getByText('2 readings')).toBeDefined()
         expect(screen.getByText('From the Mesh Fire Detection server.')).toBeDefined()
-        // A truncated range is missing its newest rows, so it asks for a shorter one.
+
+        await user.click(screen.getByRole('link', { name: 'Power' }))
+        expect(screen.getAllByText('88 %')).not.toHaveLength(0)
+        expect(tiles()).toEqual(['Battery', 'Voltage'])
+        // A truncated range is missing its newest rows, so it asks for a shorter one,
+        // and the tabs share what was loaded.
         const readingCalls = api.mock.calls.filter(([url]) => url.includes('/readings'))
         expect(readingCalls).toHaveLength(2)
     })
@@ -149,7 +160,7 @@ describe('Node view', () => {
             'GET /v1/nodes/sen-01/readings': NO_READINGS,
             'GET /v1/nodes/sen-01/metrics': json({ from: '', to: '', truncated: false, metrics }),
         })
-        renderAt('/nodes/sen-01')
+        renderAt('/nodes/sen-01?tab=power')
 
         expect(await screen.findByRole('heading', { name: 'History · Battery' })).toBeDefined()
         expect(
@@ -157,11 +168,41 @@ describe('Node view', () => {
         ).toBeDefined()
         expect(screen.getByText('No battery')).toBeDefined()
         expect(screen.getByText('No battery connected, or it is flat')).toBeDefined()
+        expect(document.body.textContent).not.toContain('-0 V')
         // Sensors it never reported are left out.
+        await userEvent.setup().click(screen.getByRole('link', { name: 'Sensors' }))
         expect(screen.queryByText('Environment · BME680')).toBeNull()
         expect(screen.queryByText('Particles · PMSA003I')).toBeNull()
         expect(screen.queryByRole('button', { name: 'Temperature' })).toBeNull()
-        expect(document.body.textContent).not.toContain('-0 V')
+    })
+
+    it('on a wide screen, keeps the history beside the tiles rather than under one', async () => {
+        const user = userEvent.setup()
+        vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1400)
+        const metrics = Array.from({ length: 3 }, (_, hour) => ({
+            batteryPct: 80 - hour,
+            voltage: 4 - hour * 0.01,
+            uptimeS: 60,
+            recordedAt: minutesAgo((3 - hour) * 60),
+        }))
+        stubApi({
+            [SESSION]: SIGNED_IN,
+            'GET /v1/nodes/sen-01': json({ node: RIDGE }),
+            'GET /v1/nodes/sen-01/readings': NO_READINGS,
+            'GET /v1/nodes/sen-01/metrics': json({ from: '', to: '', truncated: false, metrics }),
+        })
+        renderAt('/nodes/sen-01?tab=power')
+
+        const voltage = await screen.findByRole('button', { name: 'Voltage' })
+        await user.click(voltage)
+
+        const history = document.querySelector(
+            `#${CSS.escape(voltage.getAttribute('aria-controls') ?? '')}`
+        )
+        expect(history?.closest('.nearby_split_chart')).not.toBeNull()
+        expect(voltage.nextElementSibling).toBeNull()
+        expect(screen.getAllByRole('heading', { name: 'History · Voltage' })).toHaveLength(1)
+        vi.restoreAllMocks()
     })
 
     it('charts battery history and how fast it drains when the battery tile is picked', async () => {
@@ -179,7 +220,7 @@ describe('Node view', () => {
             'GET /v1/nodes/sen-01/readings': NO_READINGS,
             'GET /v1/nodes/sen-01/metrics': json({ from: '', to: '', truncated: false, metrics }),
         })
-        renderAt('/nodes/sen-01')
+        renderAt('/nodes/sen-01?tab=power')
 
         await user.click(await screen.findByRole('button', { name: 'Battery' }))
         expect(screen.getByRole('heading', { name: 'History · Battery' })).toBeDefined()
@@ -188,8 +229,18 @@ describe('Node view', () => {
         expect(screen.getByText('−12 % a day')).toBeDefined()
         expect(screen.getByText(/reaches 0 % in about 6\.2 days/)).toBeDefined()
 
-        await user.click(screen.getByRole('button', { name: 'Voltage' }))
+        const voltage = screen.getByRole('button', { name: 'Voltage' })
+        await user.click(voltage)
         expect(screen.getByRole('heading', { name: 'History · Voltage' })).toBeDefined()
+        // The history opens right after the tile picked, and the tile says so.
+        const history = voltage.nextElementSibling
+        expect(history?.id).toBe(voltage.getAttribute('aria-controls'))
+        expect(
+            within(history as HTMLElement).getByRole('heading', { name: 'History · Voltage' })
+        ).toBeDefined()
+        expect(screen.getByRole('button', { name: 'Battery' }).hasAttribute('aria-controls')).toBe(
+            false
+        )
         expect(screen.getByText('−0.24 V a day')).toBeDefined()
         // 4.00 V (≈ 82 %) to 3.88 V (≈ 69 %) in 12 hours: about 25 % a day.
         expect(screen.getByText(/By voltage, that is about −24\.8 % a day/)).toBeDefined()
@@ -211,7 +262,7 @@ describe('Node view', () => {
                 ],
             }),
         })
-        renderAt('/nodes/sen-01')
+        renderAt('/nodes/sen-01?tab=details')
 
         await user.click(await screen.findByRole('button', { name: 'More details' }))
 
@@ -232,7 +283,7 @@ describe('Node view', () => {
                 events: [{ kind: 'restarted', at: minutesAgo(5) }],
             }),
         })
-        renderAt('/nodes/n-0001')
+        renderAt('/nodes/n-0001?tab=details')
 
         await user.click(await screen.findByRole('button', { name: 'More details' }))
 
@@ -293,7 +344,7 @@ describe('Node view', () => {
                 ],
             }),
         })
-        renderAt('/nodes/sen-01')
+        renderAt('/nodes/sen-01?tab=network')
 
         expect(
             await screen.findByLabelText(
@@ -330,7 +381,7 @@ describe('Node view', () => {
                 nearby: [],
             }),
         })
-        renderAt('/nodes/sen-01')
+        renderAt('/nodes/sen-01?tab=network')
 
         const cellular = await screen.findByText('Through Truck Road Gate · Cellular (Notecard)')
         const wifi = screen.getByText('Through Truck Road Gate · Wi-Fi')
@@ -380,7 +431,7 @@ describe('Node view', () => {
             'GET /v1/nodes/n-0001/metrics': NO_METRICS,
             'PATCH /v1/nodes/n-0001': json({ node: saved }),
         })
-        renderAt('/nodes/n-0001')
+        renderAt('/nodes/n-0001?tab=details')
 
         expect(await screen.findByText('Yours')).toBeDefined()
         expect(screen.getByText('0a1b2c3d4e5f6a7b')).toBeDefined()
@@ -422,7 +473,7 @@ describe('Node view', () => {
             'GET /v1/nodes/n-0001/readings': NO_READINGS,
             'GET /v1/nodes/n-0001/metrics': NO_METRICS,
         })
-        renderAt('/nodes/n-0001')
+        renderAt('/nodes/n-0001?tab=details')
 
         await user.click(await screen.findByRole('button', { name: 'Edit node' }))
         await user.clear(screen.getByLabelText('Latitude'))
@@ -431,6 +482,24 @@ describe('Node view', () => {
 
         expect(await screen.findByText('Enter a latitude between -90 and 90.')).toBeDefined()
         expect(sentBodies(api, '/v1/nodes/n-0001')).toEqual([])
+    })
+
+    it('opens on the overview, and shows each tab’s own part', async () => {
+        const user = userEvent.setup()
+        stubApi({
+            [SESSION]: SIGNED_IN,
+            'GET /v1/nodes/n-0001': json({ node: BENCH }),
+            'GET /v1/nodes/n-0001/readings': NO_READINGS,
+            'GET /v1/nodes/n-0001/metrics': NO_METRICS,
+        })
+        renderAt('/nodes/n-0001')
+
+        expect(await screen.findByText('Connects via')).toBeDefined()
+        expect(screen.queryByRole('heading', { name: 'Owners' })).toBeNull()
+        await user.click(screen.getByRole('link', { name: 'Details' }))
+
+        expect(screen.getByRole('heading', { name: 'Owners' })).toBeDefined()
+        expect(screen.queryByText('Connects via')).toBeNull()
     })
 
     it('says a node it cannot see is not found', async () => {
