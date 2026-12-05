@@ -5,6 +5,19 @@ releases are cut is in [RELEASING.md](RELEASING.md).
 
 ## Unreleased
 
+## 0.11.0 — 2026-12-04
+
+Needs backend 0.7.0, which accepts the new types.
+
+### Added
+
+- **Satellite, Orbital and Test nodes.** Satellite reaches the internet over a
+  commercial satellite network and counts as a gateway; Orbital relays between
+  ground nodes through low-orbit satellites and counts as a base; Test is for
+  the company's own trials. They are in the node list, its type filter and the
+  node editor, and Connect knows them by name: `MFD Satellite xxxx` / `MFDA`,
+  `MFD Orbital xxxx` / `MFDO`, each with its own icon.
+
 ## 0.10.0 — 2026-12-04
 
 Needs nothing new from the backend.
