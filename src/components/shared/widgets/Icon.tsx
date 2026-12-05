@@ -28,6 +28,8 @@ export type IconName =
     | 'flask'
     | 'person'
     | 'wifi'
+    | 'satellite'
+    | 'orbit'
 
 const PATHS: Record<IconName, ReactNode> = {
     person: <path d='M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0' />,
@@ -66,6 +68,19 @@ const PATHS: Record<IconName, ReactNode> = {
         <>
             <path d='M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0' />
             <circle cx='12' cy='19' r='1' />
+        </>
+    ),
+    satellite: (
+        <>
+            <path d='M4.5 9.5a10 10 0 0 0 10 10Z' />
+            <path d='m9.5 14.5 3.5-3.5M15 3a6 6 0 0 1 6 6M15 7a2 2 0 0 1 2 2' />
+        </>
+    ),
+    orbit: (
+        <>
+            <circle cx='12' cy='12' r='2.5' />
+            <path d='M15.4 4.75A8 8 0 1 1 4.75 8.6' />
+            <circle cx='7.5' cy='5.5' r='1.5' />
         </>
     ),
     'arrow-up-right': <path d='M8 16 16 8m-6 0h6v6' />,

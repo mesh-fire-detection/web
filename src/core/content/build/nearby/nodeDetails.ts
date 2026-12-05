@@ -96,6 +96,8 @@ export const nearbyDetailsContent = {
         sensor: 'Sensor node',
         vision: 'Vision node',
         wifi: 'Wi-Fi node',
+        satellite: 'Satellite node',
+        orbital: 'Orbital node',
         test: 'Test node',
     },
     labels: {

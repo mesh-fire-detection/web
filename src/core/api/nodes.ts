@@ -1,6 +1,7 @@
 import { apiRequest, type ApiResult } from '@core/api/client'
 
-export type NodeType = 'base' | 'cellular' | 'sensor' | 'vision' | 'wifi'
+export type NodeType =
+    'base' | 'cellular' | 'orbital' | 'satellite' | 'sensor' | 'test' | 'vision' | 'wifi'
 /** What a node does, from what it has shown (backend#51). `base` only relays. */
 type NodeRole = 'base' | 'gateway' | 'sensor' | 'vision'
 
@@ -215,12 +216,21 @@ type ServerNode = Omit<Node, 'roles' | 'connections' | 'heardVia' | 'power' | 's
         readonly status: NodeStatus | 'degraded'
     }
 
+/** The roles a chosen type stands for, as the backend works them out. */
+const CHOSEN_ROLES: Readonly<Record<NodeType, readonly NodeRole[]>> = {
+    base: ['base'],
+    cellular: ['gateway'],
+    orbital: ['base'],
+    satellite: ['gateway'],
+    sensor: ['sensor'],
+    test: [],
+    vision: ['vision'],
+    wifi: ['gateway'],
+}
+
 /** Fills what an older backend leaves out, so the page can rely on every field. */
 function withRoles(node: ServerNode): Node {
-    const chosen: readonly NodeRole[] =
-        node.type === null
-            ? []
-            : [node.type === 'cellular' || node.type === 'wifi' ? 'gateway' : node.type]
+    const chosen: readonly NodeRole[] = node.type === null ? [] : CHOSEN_ROLES[node.type]
     return {
         ...node,
         status: node.status === 'degraded' ? 'late' : node.status,

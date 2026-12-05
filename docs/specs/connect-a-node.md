@@ -353,8 +353,9 @@ our fork (`MFD`) by the commit in the reported version; any other version is
 labelled **Meshtastic**.
 
 Peers do not report firmware, so a node counts as ours by its name: `MFD`
-followed by a kind word (`Sensor`, `Node` or `Base`, `Cellular`, `WiFi`, `Vision`,
-`Test`) or a short name `MFDS`, `MFDN`, `MFDB`, `MFDC`, `MFDW`, `MFDV`, `MFDT`. The same
+followed by a kind word (`Sensor`, `Node` or `Base`, `Cellular`, `WiFi`, `Satellite`,
+`Orbital`, `Vision`, `Test`) or a short name `MFDS`, `MFDN`, `MFDB`, `MFDC`, `MFDW`,
+`MFDA` (commercial satellite), `MFDO` (open satellite relay), `MFDV`, `MFDT`. The same
 word sets the kind icon at the top right of a node card; `Test` marks a bench
 or debugging node. One click selects a whole mesh ID for copying.
 

@@ -27,6 +27,9 @@ export const nodesContent = {
         sensor: 'Sensor',
         vision: 'Vision',
         wifi: 'Wi-Fi',
+        satellite: 'Satellite',
+        orbital: 'Orbital',
+        test: 'Test',
     },
     roles: { base: 'Base', gateway: 'Gateway', sensor: 'Sensor', vision: 'Vision' },
     connections: {

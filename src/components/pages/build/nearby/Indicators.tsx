@@ -154,6 +154,8 @@ const KIND_ICON = {
     base: 'radio',
     cellular: 'cell',
     wifi: 'wifi',
+    satellite: 'satellite',
+    orbital: 'orbit',
     sensor: 'sensor',
     vision: 'camera',
     test: 'flask',

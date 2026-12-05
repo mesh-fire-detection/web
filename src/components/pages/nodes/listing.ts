@@ -9,6 +9,9 @@ export const NODE_TYPES = [
     'sensor',
     'vision',
     'wifi',
+    'satellite',
+    'orbital',
+    'test',
 ] as const satisfies NodeType[]
 export const NODE_STATUSES = ['online', 'late', 'offline'] as const satisfies NodeStatus[]
 const SORT_KEYS = ['name', 'type', 'status', 'battery', 'heard'] as const

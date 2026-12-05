@@ -478,6 +478,9 @@ describe('node kind from MFD names', () => {
         [{ name: 'Ridge relay', shortName: 'MFDC' }, 'cellular'],
         [{ name: 'MFD WiFi 2a34', shortName: 'MFDW' }, 'wifi'],
         [{ name: 'Garage gateway', shortName: 'MFDW' }, 'wifi'],
+        [{ name: 'MFD Satellite 0a1b', shortName: 'MFDA' }, 'satellite'],
+        [{ name: 'MFD Orbital 0a1c', shortName: 'MFDO' }, 'orbital'],
+        [{ name: 'Hilltop', shortName: 'MFDA' }, 'satellite'],
         [{ name: 'Meshtastic 2e53', shortName: '2e53' }, null],
         [{ name: 'MFD Garage', shortName: 'GRG' }, null],
     ])('%o → %s', (node, expected) => {

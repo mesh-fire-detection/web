@@ -77,6 +77,8 @@ const ICONS: readonly IconName[] = [
     'flask',
     'person',
     'wifi',
+    'satellite',
+    'orbit',
 ]
 const HOUR = 3_600_000
 const START = Date.UTC(2026, 0, 1)
