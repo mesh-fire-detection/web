@@ -14,9 +14,12 @@ export type NodeFeatureProps = {
 const RADIUS_BY_TYPE: Record<MeshNode['type'], number> = {
     cellular: 9,
     wifi: 9,
+    satellite: 9,
     base: 7.5,
+    orbital: 7.5,
     vision: 6,
     sensor: 5,
+    test: 5,
 }
 
 export function nodesToGeoJson(): FeatureCollection<Point, NodeFeatureProps> {
