@@ -5,6 +5,16 @@ releases are cut is in [RELEASING.md](RELEASING.md).
 
 ## Unreleased
 
+## 0.9.0 — 2026-12-04
+
+Needs backend 0.6.0, which accepts the `wifi` node type.
+
+### Added
+
+- **Wi-Fi nodes**: a gateway that forwards the mesh over its own Wi-Fi is a
+  type of its own, named `MFD WiFi xxxx` / `MFDW`. It shows as Wi-Fi in the
+  node list, filters and Connect, with a Wi-Fi icon, and counts as a gateway.
+
 ## 0.8.0 — 2026-12-04
 
 Needs nothing new from the backend.
