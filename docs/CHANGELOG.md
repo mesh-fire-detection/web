@@ -5,6 +5,23 @@ releases are cut is in [RELEASING.md](RELEASING.md).
 
 ## Unreleased
 
+## 0.12.0 — 2026-12-04
+
+Shows the battery trend with backend 0.8.0; works with older backends, which
+send none.
+
+### Changed
+
+- **The node list shows each node's firmware**: the version, marked when it
+  is one of our published builds, with the build under it. The column sorts,
+  with nodes that never reported their firmware last.
+- **Power shows which way the charge moves and how fast**, `↑ 61% · +8%/h` or
+  `↓ 61% · −2%/h`, in place of **Charging**. Under 1 % an hour it is left out,
+  and plugged in has none: a charger holds the voltage still.
+- **A battery level a browser sent says so**, `75% · 29 min ago · via
+  browser`, so an offline node with a newer level than its last heard time no
+  longer looks contradictory.
+
 ## 0.11.0 — 2026-12-04
 
 Needs backend 0.7.0, which accepts the new types.
