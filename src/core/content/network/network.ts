@@ -7,7 +7,7 @@ import type { NetworkSource } from '@core/content/types'
  * shaped exactly like the real feed, so that swapping in a live endpoint is a
  * one-line change and nothing on the site silently starts lying.
  */
-export type NodeType = 'base' | 'cellular' | 'sensor' | 'vision'
+export type NodeType = 'base' | 'cellular' | 'sensor' | 'vision' | 'wifi'
 export type NodeStatus = 'online' | 'late' | 'offline'
 
 export type MeshNode = {

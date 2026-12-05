@@ -3,7 +3,13 @@ import { nodesContent } from '@core/content/nodes/nodes'
 import { sinceMinutes } from '@core/format/format'
 import { duration } from '@core/nearby/metrics'
 
-export const NODE_TYPES = ['base', 'cellular', 'sensor', 'vision'] as const satisfies NodeType[]
+export const NODE_TYPES = [
+    'base',
+    'cellular',
+    'sensor',
+    'vision',
+    'wifi',
+] as const satisfies NodeType[]
 export const NODE_ROLES = ['gateway', 'sensor', 'base', 'vision'] as const satisfies NodeRole[]
 export const NODE_STATUSES = ['online', 'late', 'offline'] as const satisfies NodeStatus[]
 const SORT_KEYS = ['name', 'role', 'status', 'battery', 'heard'] as const

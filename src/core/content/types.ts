@@ -387,7 +387,7 @@ export type NodesContent = PageHeading & {
         | 'searchPlaceholder'
         | 'submit'
     >
-    readonly types: Words<'base' | 'cellular' | 'sensor' | 'vision'>
+    readonly types: Words<'base' | 'cellular' | 'sensor' | 'vision' | 'wifi'>
     readonly roles: Words<'base' | 'gateway' | 'sensor' | 'vision'>
     readonly connections: {
         readonly via: Words<'mesh' | 'mqtt' | 'notecard' | 'browser'>
@@ -803,7 +803,9 @@ export type NearbyDetailsContent = {
         readonly empty: string
         readonly source: Readonly<Record<'browser' | 'server', string>>
     }
-    readonly kinds: Readonly<Record<'base' | 'cellular' | 'sensor' | 'vision' | 'test', string>>
+    readonly kinds: Readonly<
+        Record<'base' | 'cellular' | 'sensor' | 'vision' | 'wifi' | 'test', string>
+    >
     readonly labels: {
         readonly meshId: string
         readonly connection: string

@@ -13,6 +13,7 @@ export type NodeFeatureProps = {
 
 const RADIUS_BY_TYPE: Record<MeshNode['type'], number> = {
     cellular: 9,
+    wifi: 9,
     base: 7.5,
     vision: 6,
     sensor: 5,

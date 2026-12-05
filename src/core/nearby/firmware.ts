@@ -61,7 +61,7 @@ export function firmwareUpdate(raw: string): FirmwareUpdate {
         : 'outdated'
 }
 
-export type NodeKind = 'base' | 'cellular' | 'sensor' | 'vision' | 'test'
+export type NodeKind = 'base' | 'cellular' | 'sensor' | 'vision' | 'wifi' | 'test'
 
 /** The word after `MFD ` in a long name; `Node` is the firmware's name for a Base. */
 const NAME_KINDS: Readonly<Record<string, NodeKind>> = {
@@ -70,6 +70,7 @@ const NAME_KINDS: Readonly<Record<string, NodeKind>> = {
     cellular: 'cellular',
     sensor: 'sensor',
     vision: 'vision',
+    wifi: 'wifi',
     test: 'test',
 }
 
@@ -79,6 +80,7 @@ const SHORT_KINDS: Readonly<Record<string, NodeKind>> = {
     MFDC: 'cellular',
     MFDS: 'sensor',
     MFDV: 'vision',
+    MFDW: 'wifi',
     MFDT: 'test',
 }
 

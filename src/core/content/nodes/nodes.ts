@@ -21,7 +21,13 @@ export const nodesContent = {
         searchPlaceholder: 'ID or name',
         submit: 'Search',
     },
-    types: { base: 'Base', cellular: 'Cellular', sensor: 'Sensor', vision: 'Vision' },
+    types: {
+        base: 'Base',
+        cellular: 'Cellular',
+        sensor: 'Sensor',
+        vision: 'Vision',
+        wifi: 'Wi-Fi',
+    },
     roles: { base: 'Base', gateway: 'Gateway', sensor: 'Sensor', vision: 'Vision' },
     connections: {
         via: {

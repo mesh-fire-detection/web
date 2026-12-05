@@ -153,6 +153,7 @@ export function SensorStatus({
 const KIND_ICON = {
     base: 'radio',
     cellular: 'cell',
+    wifi: 'wifi',
     sensor: 'sensor',
     vision: 'camera',
     test: 'flask',

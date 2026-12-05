@@ -1,6 +1,6 @@
 import { apiRequest, type ApiResult } from '@core/api/client'
 
-export type NodeType = 'base' | 'cellular' | 'sensor' | 'vision'
+export type NodeType = 'base' | 'cellular' | 'sensor' | 'vision' | 'wifi'
 /** What a node does, from what it has shown (backend#51). `base` only relays. */
 export type NodeRole = 'base' | 'gateway' | 'sensor' | 'vision'
 
@@ -218,7 +218,9 @@ type ServerNode = Omit<Node, 'roles' | 'connections' | 'heardVia' | 'power' | 's
 /** Fills what an older backend leaves out, so the page can rely on every field. */
 function withRoles(node: ServerNode): Node {
     const chosen: readonly NodeRole[] =
-        node.type === null ? [] : [node.type === 'cellular' ? 'gateway' : node.type]
+        node.type === null
+            ? []
+            : [node.type === 'cellular' || node.type === 'wifi' ? 'gateway' : node.type]
     return {
         ...node,
         status: node.status === 'degraded' ? 'late' : node.status,
