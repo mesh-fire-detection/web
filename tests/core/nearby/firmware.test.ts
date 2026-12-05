@@ -11,6 +11,15 @@ describe('firmwareUpdate', () => {
         expect(firmwareUpdate(`2.7.25.${MFD_RELEASE.commit}`)).toBe('outdated')
     })
 
+    it('counts an earlier published build as ours but outdated', () => {
+        expect(firmwareUpdate('2.7.26.a8fad14')).toBe('outdated')
+        expect(firmwareUpdate('2.7.26.7d798c3')).toBe('outdated')
+    })
+
+    it('counts a build made between releases as ours', () => {
+        expect(firmwareUpdate('2.7.26.1826210')).toBe('outdated')
+    })
+
     it('flags stock Meshtastic firmware', () => {
         expect(firmwareUpdate('2.7.15.567b8ea')).toBe('other')
     })

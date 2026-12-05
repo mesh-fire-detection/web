@@ -41,15 +41,15 @@ function readStoredLocation(): StationCoordinates | null {
         const raw: unknown = JSON.parse(localStorage.getItem(LOCATION_KEY) ?? 'null')
         if (typeof raw !== 'object' || raw === null) return null
         const record = raw as Record<string, unknown>
-        return typeof record['latitude'] !== 'number' ||
-            typeof record['longitude'] !== 'number' ||
-            typeof record['altitudeM'] !== 'number'
-            ? null
-            : {
+        return typeof record['latitude'] === 'number' &&
+            typeof record['longitude'] === 'number' &&
+            typeof record['altitudeM'] === 'number'
+            ? {
                   latitude: record['latitude'],
                   longitude: record['longitude'],
                   altitudeM: record['altitudeM'],
               }
+            : null
     } catch {
         return null
     }

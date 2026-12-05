@@ -29,11 +29,12 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null
 
 const isVariant = (value: unknown): value is ShopifyVariant => {
-    return isRecord(value)
-        ? typeof value['title'] === 'string' &&
-              typeof value['sku'] === 'string' &&
-              typeof value['price'] === 'string'
-        : false
+    return (
+        isRecord(value) &&
+        typeof value['title'] === 'string' &&
+        typeof value['sku'] === 'string' &&
+        typeof value['price'] === 'string'
+    )
 }
 
 const isProduct = (value: unknown): value is ShopifyProduct => {
@@ -100,7 +101,7 @@ const liveCatalogSources: readonly LiveCatalogSource[] = (
     part.vendors.flatMap((vendor) =>
         vendor.priceCheck === undefined
             ? []
-            : [{ name: partId + ': ' + vendor.product, vendor, priceCheck: vendor.priceCheck }]
+            : { name: partId + ': ' + vendor.product, vendor, priceCheck: vendor.priceCheck }
     )
 )
 

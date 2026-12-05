@@ -227,6 +227,11 @@ export default tseslint.config(
             'unicorn/name-replacements': 'off',
             'unicorn/consistent-boolean-name': 'off',
             'unicorn/single-line-block-comment-style': 'off',
+            // unicorn 80: JSDoc keeps its ` * ` prefixes; module-level row types stay at the top
+            // of the file; test helpers keep parameters that name what a call varies.
+            'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
+            'unicorn/prefer-smaller-scope': 'off',
+            'unicorn/no-unnecessary-parameters': 'off',
             'unicorn/no-typeof-undefined': 'off',
             'unicorn/prefer-string-raw': 'off',
             'unicorn/no-null': 'off',

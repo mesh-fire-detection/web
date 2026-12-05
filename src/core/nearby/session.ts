@@ -252,7 +252,7 @@ export function createNearbySession(
         }
         publish({
             ...snapshot,
-            busy: wasActive ? false : snapshot.busy,
+            busy: !wasActive && snapshot.busy,
             announcement: 'disconnected',
         })
     }

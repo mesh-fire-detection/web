@@ -32,7 +32,7 @@ export function NearbyNodesPage() {
     const detailsRef = useRef<HTMLDivElement>(null)
     const selected = snapshot.nodes.find((node) => node.id === snapshot.selectedId)
     const pages = useNodePages(
-        snapshot.nodes.flatMap((node) => (node.nodeNum === null ? [] : [meshId(node.nodeNum)]))
+        snapshot.nodes.flatMap((node) => (node.nodeNum === null ? [] : meshId(node.nodeNum)))
     )
     const noSupport = TRANSPORTS.every((transport) => support[transport] !== 'available')
     return (

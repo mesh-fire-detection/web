@@ -194,7 +194,7 @@ export function averageRate(metric: string, samples: readonly Sample[]): Average
         ? []
         : kept.flatMap((sample) => {
               const percent = batteryFromVoltage(sample.value)
-              return percent === null ? [] : [{ value: percent, at: sample.at }]
+              return percent === null ? [] : { value: percent, at: sample.at }
           })
     return {
         perDay,

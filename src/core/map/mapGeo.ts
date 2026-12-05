@@ -53,21 +53,19 @@ export function linksToGeoJson(): FeatureCollection<LineString, LinkFeatureProps
         // A link is only real if both ends are up.
         const live = from.status !== 'offline' && to.status !== 'offline'
 
-        return [
-            {
-                type: 'Feature' as const,
-                geometry: {
-                    type: 'LineString' as const,
-                    coordinates: [from.position, to.position],
-                },
-                properties: {
-                    quality,
-                    snr: link.snr,
-                    rssi: link.rssi,
-                    dashed: !live || quality === 'bad',
-                },
+        return {
+            type: 'Feature' as const,
+            geometry: {
+                type: 'LineString' as const,
+                coordinates: [from.position, to.position],
             },
-        ]
+            properties: {
+                quality,
+                snr: link.snr,
+                rssi: link.rssi,
+                dashed: !live || quality === 'bad',
+            },
+        }
     })
 
     return { type: 'FeatureCollection', features }

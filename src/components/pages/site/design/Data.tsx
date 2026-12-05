@@ -126,7 +126,7 @@ function Tables() {
                         key: sortKey,
                         direction: ascending ? 'ascending' : 'descending',
                         onChange: (key) => {
-                            setAscending(key === sortKey ? !ascending : true)
+                            setAscending(key !== sortKey || !ascending)
                             setSortKey(key)
                         },
                     }}

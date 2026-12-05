@@ -318,7 +318,7 @@ export function appendLine(log: ReceiverLog, line: string, now: number): AppendR
     const offset = live ? now - uptime : log.offset
     const currentBoot = live ? boot : log.boot
     // The history record closes the replay that its request started.
-    const replaying = type === 'history' ? false : log.replaying
+    const replaying = type !== 'history' && log.replaying
 
     let { packetKeys } = log
     if (type === 'pkt') {

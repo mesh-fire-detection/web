@@ -260,9 +260,9 @@ The tag, name and signal occupy the same first grid row; metadata occupies a
 separate second row under the name. All peers share column widths through a
 subgrid, keeping both edges of the signal badges aligned despite different values.
 
-**Firmware update** compares the reported build with `MFD_RELEASE` in
-`src/core/nearby/firmware.ts`: current, an older build of ours, not ours, or
-not reported yet. On `/connect`, show three short steps: disconnect here and
+**Firmware update** compares the reported build with the one the backend
+publishes at `/v1/firmware` (`MFD_RELEASE` in `src/core/nearby/firmware.ts`
+until it answers): current, an older build of ours, not ours, or not reported yet. On `/connect`, show three short steps: disconnect here and
 plug in USB, open `/firmware` and enter update mode, then flash onto the RAK4631
 drive and reconnect to check the build. Keep the settings-preservation note.
 For the current build, show a compact **Up to date** badge beside the section
@@ -278,8 +278,8 @@ An already visible drive skips the serial step; if it does not appear, quickly
 press the node's reset button twice. After restart, verify the exact pinned build.
 The updater does not erase saved settings, keys or channels.
 
-The pinned UF2 is bundled under `public/files/`, served from this site's origin,
-and checked against its release SHA-256 before writing. Open the directory picker
+The UF2 comes from the backend: `/v1/firmware` names the build, its file and
+SHA-256, and the file is checked against that checksum before writing. Open the directory picker
 before fetching to preserve the click's user activation. Check the bootloader's
 `INFO_UF2.TXT` Board-ID for RAK4631; another UF2 board must be rejected. Copying
 does not prove the new build is running: write failures remain failures, and a
@@ -287,12 +287,27 @@ completed copy asks the builder to reconnect and confirm the version.
 Reserve enough space for every USB status message at the current width, including
 while idle, so progress and errors do not change the update card's height.
 
-Publishing a new release means updating `MFD_RELEASE` and `MFD_UF2.sha256`,
-keeping the previous commit in `MFD_BUILDS`, and replacing the bundled UF2 and
-`public/files/firmware-SHA256SUMS` with checksum-verified release files from
-`mesh-fire-detection/firmware`. The current artifact is from release
-`mfd-v2.7.26.7d798c3`. This Meshtastic-based firmware is GPL-3.0; its license
-and source release are listed in `public/licenses/NOTICE.txt`.
+Publishing a new release means copying its UF2 into the backend's
+`FIRMWARE_DIR` and setting `FIRMWARE_BUILD` (see the backend's DEPLOYMENT.md).
+Keep earlier published commits in `MFD_BUILDS` so their nodes still count as ours.
+
+**Set up and register**, below the USB update on `/firmware`, joins a node to
+the network. The builder picks its kind (Base, Sensor, Cellular, Wi-Fi, Vision), or
+leaves it on Auto, and chooses the USB port; only then does the page ask
+`/v1/me/joining` for the private channel, so a signed-out visitor never gets it
+and the click's user activation is spent on the port chooser. In one edit
+transaction it writes the primary channel (name, key, downlink off, uplink only
+for Cellular and Wi-Fi), disables other channels, sets region US, `LONG_FAST`, slot 0 and
+transmit on, role SENSOR for a sensor and CLIENT otherwise, and the name for the
+kind (`MFD Base f64c` / `MFDB`). Other settings are copied from what the node
+reported. On Auto the page first asks the node on MFD's private port 288
+(`src/core/nearby/transport/capabilities.ts`): a Notecard makes it Cellular,
+Wi-Fi with MQTT enabled makes it Wi-Fi, a BME680 or PMSA003I a Sensor, and anything else, firmware that does not answer
+included, a Base. Vision is never detected. After the restart it reads the
+settings back and registers the node through `/v1/me/nodes` with that kind only
+if they match. The key is never stored in the browser. This Meshtastic-based
+firmware is GPL-3.0; its license and source release are listed in
+`public/licenses/NOTICE.txt`.
 
 On external power the firmware reports battery level 101 instead of a
 percentage. The Battery tile and the card then show the charge estimated from

@@ -14,10 +14,10 @@ export function toneSegments(text: string): readonly ToneSegment[] {
     const segments: ToneSegment[] = []
     let last = 0
     for (const match of text.matchAll(MARK)) {
-        const [whole, tone, inner] = match
+        const [whole, tone, inner = ''] = match
         if (match.index > last)
             segments.push({ text: text.slice(last, match.index), tone: null, start: last })
-        segments.push({ text: inner ?? '', tone: tone as ToneMark, start: match.index })
+        segments.push({ text: inner, tone: tone as ToneMark, start: match.index })
         last = match.index + whole.length
     }
     if (last < text.length) segments.push({ text: text.slice(last), tone: null, start: last })

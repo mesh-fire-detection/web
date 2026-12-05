@@ -42,9 +42,16 @@ export function disconnectRequest(): Uint8Array<ArrayBuffer> {
  * Flasher does. The firmware implements it on nRF52 only.
  */
 export function dfuRequest(myNodeNum: number): Uint8Array<ArrayBuffer> {
-    const admin = create(Admin.AdminMessageSchema, {
-        payloadVariant: { case: 'enterDfuModeRequest', value: true },
-    })
+    // Typed to the one variant: the field is not deprecated, but checking `value`
+    // against the whole union resolves it to a boolean variant that is.
+    const payloadVariant: Extract<
+        Admin.AdminMessage['payloadVariant'],
+        { case: 'enterDfuModeRequest' }
+    > = {
+        case: 'enterDfuModeRequest',
+        value: true,
+    }
+    const admin = create(Admin.AdminMessageSchema, { payloadVariant })
     const data = create(Mesh.DataSchema, {
         portnum: Portnums.PortNum.ADMIN_APP,
         payload: toBinary(Admin.AdminMessageSchema, admin),
@@ -213,6 +220,8 @@ function applyPacket(node: NearbyNode, packet: Mesh.MeshPacket, at: number): Nea
         local || packet.viaMqtt || packet.hopStart === 0 || packet.hopLimit > packet.hopStart
             ? null
             : packet.hopStart - packet.hopLimit
+    // The radio reports 0 when it measured nothing.
+    const rxRssi = packet.rxRssi === 0 ? null : (packet.rxRssi ?? null)
     const updated: NearbyNode = {
         ...node,
         lastPacketAt: local ? at : node.lastPacketAt,
@@ -228,14 +237,7 @@ function applyPacket(node: NearbyNode, packet: Mesh.MeshPacket, at: number): Nea
                 lastPacketAt: at,
                 lastHeardAt: epochTime(packet.rxTime ?? 0, at) ?? previous?.lastHeardAt ?? null,
                 snr: hops === 0 ? packet.rxSnr : hops === null ? (previous?.snr ?? null) : null,
-                rssi:
-                    hops === 0
-                        ? packet.rxRssi === undefined || packet.rxRssi === 0
-                            ? null
-                            : packet.rxRssi
-                        : hops === null
-                          ? (previous?.rssi ?? null)
-                          : null,
+                rssi: hops === 0 ? rxRssi : hops === null ? (previous?.rssi ?? null) : null,
                 hopsAway: hops ?? previous?.hopsAway ?? null,
                 readings: { ...previous?.readings, ...readings },
             },
@@ -343,8 +345,11 @@ export function receiveRadio(
             case 'clientNotification':
             case 'deviceuiConfig':
             case 'lockdownStatus':
-            case 'regionPresets': {
-                // Secret-bearing configuration, channel keys and node logs are intentionally ignored.
+            case 'regionPresets':
+            case 'displayFrame':
+            case 'displayPalette': {
+                // Secret-bearing configuration, channel keys and node logs are intentionally ignored,
+                // as is display mirroring, which this page never turns on.
                 return node
             }
         }

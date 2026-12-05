@@ -1,6 +1,7 @@
 import { Page } from '@components/layout/Page'
+import { NodeSetup } from '@components/pages/build/NodeSetup'
 import { UsbUpdate } from '@components/pages/build/UsbUpdate'
-import { Box, Row, Section } from '@components/shared/primitives/Layout'
+import { Box, Row, Section, Stack } from '@components/shared/primitives/Layout'
 import { ButtonAnchor, ButtonLink } from '@components/shared/widgets/Action'
 import { Icon } from '@components/shared/widgets/Icon'
 import { firmwareContent as copy } from '@core/content/build/firmware'
@@ -39,9 +40,14 @@ export function FirmwarePage() {
             }
         >
             <Section space='md' id='update'>
-                <Box tone='surface' padding={6} radius='md'>
-                    <UsbUpdate />
-                </Box>
+                <Stack gap={5}>
+                    <Box tone='surface' padding={6} radius='md'>
+                        <UsbUpdate />
+                    </Box>
+                    <Box tone='surface' padding={6} radius='md' id='setup'>
+                        <NodeSetup />
+                    </Box>
+                </Stack>
             </Section>
         </Page>
     )

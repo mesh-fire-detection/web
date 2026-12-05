@@ -270,7 +270,7 @@ function NearbyRow({ entry }: { readonly entry: Nearby }) {
             </Text>
             <Text size='2xs' tone='faint' className='nearby_peer_meta'>
                 {node.hardware ?? ''}
-                {heard !== undefined && node.hardware !== null ? ' · ' : null}
+                {heard === undefined || node.hardware === null ? null : ' · '}
                 {heard === undefined ? null : (
                     <span>
                         {peerWords.lastHeard} <Age time={heard} />

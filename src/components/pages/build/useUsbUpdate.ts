@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { firmwareContent } from '@core/content/build/firmware'
+import { fetchFirmwareRelease, firmwareFileUrl } from '@core/api/joining'
 import type { DfuState } from '@core/nearby/firmware'
 import { rebootSerialToDfu, serialSupport } from '@core/nearby/transport/serial'
 import { drivePickerSupport, fetchUf2, pickUf2Drive, writeUf2ToDrive } from '@core/nearby/uf2'
@@ -18,7 +18,7 @@ function failure(error: unknown): DfuState {
 
 const BUSY: ReadonlySet<DfuState> = new Set(['rebooting', 'selecting', 'fetching', 'writing'])
 
-/** Reboots a RAK10722 into its UF2 bootloader, then writes the build onto that drive. */
+/** Reboots a RAK10722 into its UF2 bootloader, then writes the published build onto that drive. */
 export function useUsbUpdate() {
     const [state, setState] = useState<DfuState>('idle')
     const [support] = useState(serialSupport)
@@ -52,9 +52,16 @@ export function useUsbUpdate() {
             const directory = await pickUf2Drive()
             selected = true
             setState('fetching')
-            const bytes = await fetchUf2(firmwareContent.usb.uf2Href, firmwareContent.usb.uf2Sha256)
+            // The backend names the build to install and its checksum.
+            const release = await fetchFirmwareRelease()
+            if (!release.ok) {
+                setState('unpublished')
+                return
+            }
+            const { fileName, sha256 } = release.data
+            const bytes = await fetchUf2(firmwareFileUrl(fileName), sha256)
             setState('writing')
-            await writeUf2ToDrive(bytes, firmwareContent.usb.uf2Name, directory)
+            await writeUf2ToDrive(bytes, fileName, directory)
             setState('done')
         } catch (error) {
             setState(

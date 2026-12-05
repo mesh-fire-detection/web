@@ -51,6 +51,9 @@ export function serialSupport(): 'available' | 'insecure' | 'unsupported' {
     return typeof serialApi()?.requestPort === 'function' ? 'available' : 'unsupported'
 }
 
+/** A burst of START2 bytes moves a console session into protobuf mode. */
+export const wakeBytes = (): Uint8Array<ArrayBuffer> => new Uint8Array(32).fill(START2)
+
 export function encodeFrame(payload: Uint8Array): Uint8Array<ArrayBuffer> {
     const frame = new Uint8Array(HEADER_LENGTH + payload.length)
     frame.set([START1, START2, payload.length >> 8, payload.length & 0xff])

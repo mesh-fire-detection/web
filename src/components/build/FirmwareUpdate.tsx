@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+
 import { StepItem, StepList } from '@components/shared/page/StepList'
 import { Row, Stack } from '@components/shared/primitives/Layout'
 import { Heading } from '@components/shared/typography/Heading'
@@ -5,6 +7,7 @@ import { Text } from '@components/shared/typography/Text'
 import type { Tone } from '@components/shared/typography/Text'
 import { ButtonLink } from '@components/shared/widgets/Action'
 import { Badge } from '@components/shared/widgets/Badge'
+import { fetchFirmwareRelease, type FirmwareRelease } from '@core/api/joining'
 import { firmwareContent } from '@core/content/build/firmware'
 import { firmwareUpdate } from '@core/nearby/firmware'
 import type { FirmwareUpdate as UpdateStatus } from '@core/nearby/firmware'
@@ -19,7 +22,19 @@ const STATUS_TONE: Readonly<Record<UpdateStatus, Tone>> = {
 /** A short update guide beside the node's reported build. */
 export function FirmwareUpdate({ firmware }: { readonly firmware: string }) {
     const copy = firmwareContent.update
-    const status = firmwareUpdate(firmware)
+    // The backend names the current build; until it answers, the bundled one stands in.
+    const [release, setRelease] = useState<FirmwareRelease | null>(null)
+    useEffect(() => {
+        const mounted = { current: true }
+        void (async () => {
+            const result = await fetchFirmwareRelease()
+            if (mounted.current && result.ok) setRelease(result.data)
+        })()
+        return () => {
+            mounted.current = false
+        }
+    }, [])
+    const status = release === null ? firmwareUpdate(firmware) : firmwareUpdate(firmware, release)
     return (
         <Stack gap={5}>
             <Stack gap={3}>

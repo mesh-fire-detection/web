@@ -3,9 +3,10 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
 
+import { SessionProvider } from '@components/app/SessionProvider'
 import { FirmwareUpdate } from '@components/build/FirmwareUpdate'
 import { FirmwarePage } from '@components/pages/build/Firmware'
-import { MFD_BUILD } from '@core/nearby/firmware'
+import { MFD_RELEASE } from '@core/nearby/firmware'
 
 afterEach(cleanup)
 
@@ -13,7 +14,9 @@ describe('Firmware page', () => {
     it('offers USB flashing here and only the official external flasher', () => {
         render(
             <MemoryRouter>
-                <FirmwarePage />
+                <SessionProvider>
+                    <FirmwarePage />
+                </SessionProvider>
             </MemoryRouter>
         )
         expect(screen.getByRole('heading', { name: 'Firmware' })).toBeDefined()
@@ -36,7 +39,7 @@ describe('Firmware page', () => {
     it('keeps the node update guide short and directs flashing to /firmware', () => {
         render(
             <MemoryRouter>
-                <FirmwareUpdate firmware={MFD_BUILD} />
+                <FirmwareUpdate firmware={`${MFD_RELEASE.version}.${MFD_RELEASE.commit}`} />
             </MemoryRouter>
         )
         expect(screen.getByText('Up to date')).toBeDefined()

@@ -65,7 +65,7 @@ export function NetworkMap({
         } catch {
             // Construction failure is the WebGL support check; the effect is the
             // only place we learn the map cannot exist.
-            // eslint-disable-next-line react-hooks/set-state-in-effect, @eslint-react/set-state-in-effect -- map ctor is the support probe
+            // eslint-disable-next-line react-hooks/set-state-in-effect -- map ctor is the support probe
             setFailed(true)
             return
         }

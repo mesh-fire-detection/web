@@ -23,6 +23,7 @@ const STATE_TONE: Readonly<Record<DfuState, Tone>> = {
     timeout: 'warn',
     failed: 'warn',
     wrongDrive: 'warn',
+    unpublished: 'warn',
 }
 
 function UpdateActions() {

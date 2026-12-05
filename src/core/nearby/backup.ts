@@ -85,7 +85,7 @@ export function nextBatch(saved: Saved, cursor: Cursor): Batch | null {
     const events = saved.activity
         .flatMap(({ at, message }) => {
             const kind = EVENT_KINDS[message]
-            return kind === undefined || at <= cursor.eventsAt ? [] : [{ kind, at }]
+            return kind === undefined || at <= cursor.eventsAt ? [] : { kind, at }
         })
         .toSorted((left, right) => left.at - right.at)
         .slice(0, MAX_EVENTS)

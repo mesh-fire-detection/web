@@ -1,9 +1,7 @@
 import { createHash, webcrypto } from 'node:crypto'
-import { readFileSync } from 'node:fs'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { MFD_UF2 } from '@core/nearby/firmware'
 import { fetchUf2, UF2_INFO, writeUf2ToDrive } from '@core/nearby/uf2'
 import type { Uf2DirectoryHandle } from '@core/nearby/uf2'
 
@@ -134,14 +132,5 @@ describe('fetchUf2', () => {
         await expect(fetchUf2('/missing.uf2', sha256)).rejects.toMatchObject({
             name: 'NetworkError',
         })
-    })
-
-    it('bundles the pinned artifact and matching checksum on this site', () => {
-        const artifact = readFileSync(`public/files/${MFD_UF2.name}`)
-        expect(createHash('sha256').update(artifact).digest('hex')).toBe(MFD_UF2.sha256)
-        expect(readFileSync('public/files/firmware-SHA256SUMS', 'utf8')).toBe(
-            `${MFD_UF2.sha256}  ${MFD_UF2.name}\n`
-        )
-        expect(MFD_UF2.href).toBe(`${import.meta.env.BASE_URL}files/${MFD_UF2.name}`)
     })
 })

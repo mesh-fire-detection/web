@@ -1,24 +1,41 @@
 /**
- * The build builders should install, published as the `mfd-v<version>.<commit>`
- * release of the firmware repository and served by this site.
+ * The last release this site knew of when it was built. The backend publishes
+ * the build to install at `/v1/firmware`; once that answers, its build is the
+ * current one (`notePublishedRelease`) and this is only the fallback.
  */
-export const MFD_RELEASE = { version: '2.7.26', commit: '7d798c3' } as const
-
-export const MFD_BUILD = `${MFD_RELEASE.version}.${MFD_RELEASE.commit}` as const
-
-/** A checksum-verified release artifact bundled with the site, including on project Pages. */
-export const MFD_UF2 = {
-    name: `firmware-rak4631-${MFD_BUILD}.uf2`,
-    href: `${import.meta.env.BASE_URL}files/firmware-rak4631-${MFD_BUILD}.uf2`,
-    sha256: '4138c8a6715a3eaf20bf9424f6a91f6e26cf7463b937fdb778185bde71737a4b',
-} as const
+export const MFD_RELEASE = { version: '2.7.26', commit: 'be90257' } as const
 
 /**
  * Commits of the Mesh Fire Detection firmware fork. Meshtastic reports its
- * version as `major.minor.patch.commit`, so a release of ours is recognised by
- * the commit it was built from. Keep earlier published builds next to the release.
+ * version as `major.minor.patch.commit`, so a build of ours is recognised by
+ * the commit it was built from. Every commit of the fork is listed, not only
+ * releases, since nodes run builds made between releases too. Add new ones
+ * with `git log --format=%h --abbrev=7 54e0d8d0a..main` in the firmware repo.
  */
-const MFD_BUILDS: ReadonlySet<string> = new Set([MFD_RELEASE.commit])
+const MFD_BUILDS: ReadonlySet<string> = new Set([
+    MFD_RELEASE.commit,
+    'be90257', // feat: add RAK3312 and RAK3112 build profiles
+    'e9716db', // fix: stop logging the MQTT password
+    '1162b73', // fix: detect a node's fire sensors in its capabilities
+    '1826210', // feat: report a Wi-Fi MQTT gateway in the node's capabilities
+    'b06232e', // feat: announce a node's status in the first 15 minutes after boot
+    'd171ac0', // feat: report a node's Notecard and fire sensors to its own client
+    'a8fad14', // feat: add the Notecard gateway, MFD node names and a release workflow
+    '7d798c3', // feat: configure Mesh Fire Detection firmware
+])
+
+type Release = { readonly version: string; readonly commit: string }
+
+const published: { current: Release | null } = { current: null }
+
+/** Records the build the backend publishes, so its nodes count as ours and current. */
+export function notePublishedRelease(release: Release): void {
+    published.current = { version: release.version, commit: release.commit.toLowerCase() }
+}
+
+const isOurCommit = (build: string): boolean =>
+    MFD_BUILDS.has(build.slice(0, 7)) ||
+    (published.current !== null && build.startsWith(published.current.commit.slice(0, 7)))
 
 export type Firmware = {
     readonly version: string
@@ -32,7 +49,7 @@ export function parseFirmware(raw: string): Firmware | null {
     const match = /^(\d+\.\d+\.\d+)\.([0-9a-f]{7,})$/i.exec(text)
     if (!match?.[1] || !match[2]) return { version: text, build: '', ours: false }
     const build = match[2].toLowerCase()
-    return { version: match[1], build, ours: MFD_BUILDS.has(build.slice(0, 7)) }
+    return { version: match[1], build, ours: isOurCommit(build) }
 }
 
 export type FirmwareUpdate = 'current' | 'outdated' | 'other' | 'unknown'
@@ -50,13 +67,17 @@ export type DfuState =
     | 'timeout'
     | 'failed'
     | 'wrongDrive'
+    | 'unpublished'
 
 /** Whether a node's reported firmware is the current release, an older build of ours, or not ours. */
-export function firmwareUpdate(raw: string): FirmwareUpdate {
+export function firmwareUpdate(
+    raw: string,
+    release: Release = published.current ?? MFD_RELEASE
+): FirmwareUpdate {
     const firmware = parseFirmware(raw)
     if (!firmware) return 'unknown'
     if (!firmware.ours) return 'other'
-    return firmware.version === MFD_RELEASE.version && firmware.build.startsWith(MFD_RELEASE.commit)
+    return firmware.version === release.version && firmware.build.startsWith(release.commit)
         ? 'current'
         : 'outdated'
 }

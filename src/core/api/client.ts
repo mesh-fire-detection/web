@@ -13,6 +13,9 @@ const API_URL = (configured ?? (import.meta.env.PROD ? SITE.api : 'http://localh
     ''
 )
 
+/** An absolute API address, for a download the browser fetches itself. */
+export const apiUrl = (path: `/${string}`): string => `${API_URL}${path}`
+
 /**
  * Every outcome a caller has to handle. Failures carry the API's error code
  * when there is one (`INVALID_OTP`, `bad_request`, …) so pages can choose their

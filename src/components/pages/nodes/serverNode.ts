@@ -21,7 +21,7 @@ function samples(readings: readonly ServerReading[], metrics: readonly DeviceMet
         ...metrics.flatMap((row) =>
             DEVICE_METRICS.flatMap(([field, metric]) => {
                 const value = row[field]
-                return value === null ? [] : [{ metric, value, at: Date.parse(row.recordedAt) }]
+                return value === null ? [] : { metric, value, at: Date.parse(row.recordedAt) }
             })
         ),
     ].toSorted((left, right) => left.at - right.at)

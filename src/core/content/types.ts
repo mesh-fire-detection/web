@@ -11,6 +11,7 @@
 import type { MarkdownBlock } from '@core/format/markdown'
 import type { MeasuredCopy } from '@core/format/units'
 import type { DfuState, FirmwareUpdate, NodeKind } from '@core/nearby/firmware'
+import type { NodeSetupState, SetupChoice } from '@core/nearby/transport/setup'
 
 type PageHeading = {
     readonly title: string
@@ -836,11 +837,17 @@ export type FirmwareContent = PageHeading & {
     readonly firmwareRepo: { readonly label: string; readonly href: `https://${string}` }
     readonly usb: Readonly<Record<'title' | 'lede' | 'enter' | 'flash' | 'unsupported', string>> & {
         readonly driveHelp: string
-        readonly uf2Href: string
-        readonly uf2Name: string
-        readonly uf2Sha256: string
         readonly steps: readonly string[]
         readonly states: Readonly<Record<DfuState, string>>
+    }
+    readonly setup: Readonly<
+        Record<
+            'title' | 'lede' | 'kindLabel' | 'action' | 'signIn' | 'signInLink' | 'kindNote',
+            string
+        >
+    > & {
+        readonly kinds: Readonly<Record<SetupChoice, string>>
+        readonly states: Readonly<Record<NodeSetupState, string>>
     }
     readonly update: Readonly<Record<'title' | 'cta' | 'keepNote', string>> & {
         readonly status: Readonly<Record<FirmwareUpdate, string>>

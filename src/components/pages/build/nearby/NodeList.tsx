@@ -139,11 +139,11 @@ function NodeEntry({
     const active = node.state !== 'disconnected'
     const recent = isRecentNode(node)
     const hint =
-        !active && !canConnect[node.transport]
-            ? copy.unavailable[node.transport]
-            : recent
-              ? copy.hints.recent
-              : copy.hints[node.state]
+        active || canConnect[node.transport]
+            ? recent
+                ? copy.hints.recent
+                : copy.hints[node.state]
+            : copy.unavailable[node.transport]
     return (
         <Box
             tone='surface'
