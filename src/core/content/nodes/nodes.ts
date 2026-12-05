@@ -48,6 +48,7 @@ export const nodesContent = {
         node: 'Node',
         type: 'Type',
         status: 'Status',
+        firmware: 'Firmware',
         power: 'Power',
         heard: 'Last heard',
     },

@@ -66,6 +66,15 @@ describe('node list filters', () => {
         ])
     })
 
+    it('sorts by firmware, with a node that never reported it last', () => {
+        expect(ids({ sort: 'firmware' })).toEqual(['sen-01', 'cel-01', 'n-0001'])
+        expect(ids({ sort: 'firmware', direction: 'descending' })).toEqual([
+            'cel-01',
+            'sen-01',
+            'n-0001',
+        ])
+    })
+
     it('keeps missing values last whichever way a column runs', () => {
         // Plugged in ranks above any battery level.
         expect(ids({ sort: 'battery' })).toEqual(['sen-01', 'cel-01', 'n-0001'])

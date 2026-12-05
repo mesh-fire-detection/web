@@ -14,7 +14,7 @@ export const NODE_TYPES = [
     'test',
 ] as const satisfies NodeType[]
 export const NODE_STATUSES = ['online', 'late', 'offline'] as const satisfies NodeStatus[]
-const SORT_KEYS = ['name', 'type', 'status', 'battery', 'heard'] as const
+const SORT_KEYS = ['name', 'type', 'status', 'firmware', 'battery', 'heard'] as const
 export type SortKey = (typeof SORT_KEYS)[number]
 type Direction = 'ascending' | 'descending'
 
@@ -212,6 +212,9 @@ export function sortValue(node: Node, key: SortKey, now: number): string | numbe
         }
         case 'status': {
             return STATUS_RANK[node.status]
+        }
+        case 'firmware': {
+            return node.firmware
         }
         case 'battery': {
             // Plugged in ranks above any battery level, while the node is heard.

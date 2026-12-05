@@ -6,6 +6,7 @@ import { ServerTime, Updated, useLive, useNow } from '@components/app/Live'
 import { useRadioSnapshot } from '@components/app/RadioProvider'
 import { useSession } from '@components/app/SessionProvider'
 import { Page } from '@components/layout/Page'
+import { FirmwareBuild, FirmwareVersion } from '@components/pages/build/nearby/Indicators'
 import {
     heardViaText,
     isFiltered,
@@ -127,6 +128,22 @@ function columnsFor(now: number, here: ReadonlySet<string>): readonly Column<Nod
                     </Stack>
                 )
             },
+        },
+        {
+            key: 'firmware',
+            header: copy.table.firmware,
+            sortValue: (node) => sortValue(node, 'firmware', now),
+            render: (node) =>
+                node.firmware === null ? (
+                    <Value tone='faint'>—</Value>
+                ) : (
+                    <Stack gap={1} align='start'>
+                        <FirmwareVersion raw={node.firmware} />
+                        <Text as='span' size='2xs' mono tone='faint'>
+                            <FirmwareBuild raw={node.firmware} />
+                        </Text>
+                    </Stack>
+                ),
         },
         {
             key: 'battery',

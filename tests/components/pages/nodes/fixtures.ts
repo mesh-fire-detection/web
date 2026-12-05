@@ -76,6 +76,7 @@ export const GATE: Node = {
     meshId: '!0000c001',
     name: 'Truck Road Gate',
     type: 'cellular',
+    firmware: '2.7.26.1162b73',
     roles: ['gateway', 'sensor'],
     connections: [
         { via: 'notecard', network: 'cellular', lastUsedAt: minutesAgo(2) },

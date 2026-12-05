@@ -55,7 +55,7 @@ under the facts.
 ## The list, `/nodes`
 
 - Columns: node (name, ID and position), type (the one its people chose), status,
-  power, last heard.
+  firmware (version, with the build under it), power, last heard.
   Every column sorts; status puts offline first, and last heard pressed twice
   puts the quietest first, never-heard nodes before all others.
 - Power says **Plugged in**, **Charging** and **Battery low** only while a node

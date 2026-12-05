@@ -397,7 +397,7 @@ export type NodesContent = PageHeading & {
         readonly never: string
     }
     readonly statuses: Words<'online' | 'late' | 'offline'>
-    readonly table: Words<'caption' | 'node' | 'type' | 'status' | 'power' | 'heard'>
+    readonly table: Words<'caption' | 'node' | 'type' | 'status' | 'firmware' | 'power' | 'heard'>
     readonly power: Words<'plugged' | 'charging' | 'low' | 'none' | 'via' | 'lastVia' | 'browser'>
     readonly sources: Words<'label' | 'hint' | 'battery' | 'solar' | 'mains'>
     readonly viewOnMap: string
