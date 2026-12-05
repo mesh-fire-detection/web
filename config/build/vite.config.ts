@@ -69,6 +69,9 @@ export default defineConfig({
         outDir: path.join(rootDir, 'dist'),
         emptyOutDir: true,
         sourcemap: true,
+        // MapLibre alone minifies to about 1.1 MB and cannot split further; it
+        // loads only on pages with a map. Every other chunk stays well under.
+        chunkSizeWarningLimit: 1200,
     },
     server: {
         port: 5173,
