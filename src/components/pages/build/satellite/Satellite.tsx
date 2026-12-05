@@ -1,6 +1,11 @@
 import { useState } from 'react'
 
+import { useSession } from '@components/app/SessionProvider'
 import { Page } from '@components/layout/Page'
+import { PacketHistory } from '@components/pages/build/satellite/history/PacketHistory'
+import { SatelliteList } from '@components/pages/build/satellite/history/SatelliteList'
+import { useHistoryUpload } from '@components/pages/build/satellite/history/useHistoryUpload'
+import { useStoredHistory } from '@components/pages/build/satellite/history/useStoredHistory'
 import { PacketList, RecordList } from '@components/pages/build/satellite/PacketList'
 import { ModePanel } from '@components/pages/build/satellite/panels/ModePanel'
 import { PassList } from '@components/pages/build/satellite/panels/PassList'
@@ -39,6 +44,14 @@ export function SatellitePage() {
         satelliteProfiles(log).map((profile) => [profile.id, profile.name])
     )
     const packets = log.entries.filter((entry) => entry.type === 'pkt').length
+    const signedIn = useSession().session.status === 'signed_in'
+    const history = useStoredHistory()
+    const upload = useHistoryUpload({
+        log,
+        board: connection.name,
+        enabled: connected && signedIn,
+        onUploaded: history.refresh,
+    })
     return (
         <Page
             title={copy.title}
@@ -239,6 +252,26 @@ export function SatellitePage() {
                             <RecordList entries={log.entries} />
                         )}
                     </Stack>
+                </Stack>
+            </Section>
+            <Section space='sm' bordered>
+                <Stack gap={8}>
+                    <PacketHistory
+                        history={history}
+                        connected={connected}
+                        signedIn={signedIn}
+                        upload={upload}
+                    />
+                    <SatelliteList
+                        heard={history.heard}
+                        tles={receiver.localTles}
+                        location={receiver.location}
+                        tleBusy={receiver.transferBusy}
+                        tleError={receiver.transferError}
+                        onFetchTles={() => {
+                            void receiver.fetchTles()
+                        }}
+                    />
                 </Stack>
             </Section>
         </Page>

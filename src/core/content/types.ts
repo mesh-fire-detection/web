@@ -920,3 +920,61 @@ export type NetworkSource = {
     readonly detail: string
     readonly endpoint: string
 }
+
+export type SatellitePacketHistoryContent = {
+    readonly title: string
+    readonly lede: string
+    readonly filters: Words<'packet' | 'error' | 'all'>
+    readonly columns: Words<
+        | 'time'
+        | 'kind'
+        | 'satellite'
+        | 'frequency'
+        | 'rssi'
+        | 'snr'
+        | 'offset'
+        | 'length'
+        | 'station'
+    >
+    readonly kinds: Words<'packet' | 'error'>
+    readonly browser: string
+    readonly empty: string
+    readonly loading: string
+    readonly failed: string
+    readonly more: string
+    readonly refresh: string
+    readonly upload: Words<
+        'signedOut' | 'waiting' | 'uploading' | 'uploaded' | 'failed' | 'disconnected'
+    >
+}
+
+export type SatelliteListContent = {
+    readonly title: string
+    readonly lede: string
+    readonly views: Words<'catalogue' | 'heard'>
+    readonly columns: Words<
+        | 'satellite'
+        | 'norad'
+        | 'profiles'
+        | 'tle'
+        | 'nextPass'
+        | 'packets'
+        | 'errors'
+        | 'firstHeard'
+        | 'lastHeard'
+        | 'bestRssi'
+        | 'bestSnr'
+    >
+    readonly tle: Words<'fresh' | 'stale' | 'expired' | 'missing'>
+    readonly days: string
+    readonly pass: Words<'inView' | 'none' | 'noLocation' | 'noTle'>
+    readonly maximumElevation: string
+    readonly temporaryNorad: string
+    readonly uncatalogued: string
+    readonly satnogs: string
+    readonly fetchTles: string
+    readonly fetchingTles: string
+    readonly tleFailed: string
+    readonly emptyHeard: string
+    readonly heardFailed: string
+}

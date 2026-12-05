@@ -1,0 +1,37 @@
+import type { SatelliteListContent } from '@core/content/types'
+
+export const satelliteListContent = {
+    title: 'Satellites',
+    lede: 'The LoRa satellites in the receiver’s profile catalogue, and those heard so far. Next passes use the location saved on this page and TLEs fetched in this browser.',
+    views: { catalogue: 'Catalogue', heard: 'Heard' },
+    columns: {
+        satellite: 'Satellite',
+        norad: 'NORAD',
+        profiles: 'Profiles',
+        tle: 'TLE',
+        nextPass: 'Next pass',
+        packets: 'Packets',
+        errors: 'Failed',
+        firstHeard: 'First heard',
+        lastHeard: 'Last heard',
+        bestRssi: 'Best RSSI',
+        bestSnr: 'Best SNR',
+    },
+    tle: { fresh: 'Fresh', stale: 'Stale', expired: 'Too old', missing: 'None' },
+    days: 'd',
+    pass: {
+        inView: 'In view',
+        none: 'None in 48 h',
+        noLocation: 'Set a location',
+        noTle: 'No TLE',
+    },
+    maximumElevation: 'max',
+    temporaryNorad: 'temporary ID',
+    uncatalogued: 'Not in the catalogue',
+    satnogs: 'SatNOGS',
+    fetchTles: 'Fetch TLEs',
+    fetchingTles: 'Fetching TLEs…',
+    tleFailed: 'TLEs could not be fetched.',
+    emptyHeard: 'No satellite has been heard yet.',
+    heardFailed: 'What has been heard could not be loaded.',
+} as const satisfies SatelliteListContent

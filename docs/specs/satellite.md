@@ -8,7 +8,8 @@ Bluetooth smoke test.
 
 Connect to the RAK4631 satellite receiver locally, inspect LoRa reception and
 station state, manage receiver modes, and provide the time, location, and TLEs
-needed for pass tracking. The page does not send observations to the backend.
+needed for pass tracking. For signed-in members the page also uploads packet
+records to the backend's packet history ([satellite-history.md](satellite-history.md)).
 
 ## Connection and compatibility
 
@@ -61,8 +62,9 @@ needed for pass tracking. The page does not send observations to the backend.
 - Packet cards include profile/mode and radio metrics. Show predicted Doppler
   when the firmware supplies `df_pred`.
 - Support replaying station history, clearing the page view, and downloading
-  JSONL. The station's bounded flash history is the only persistent packet
-  history; the browser stores only local station coordinates and TLEs.
+  JSONL. The backend packet history ([satellite-history.md](satellite-history.md))
+  is the persistent copy; the browser stores only local station coordinates and
+  TLEs.
 
 ## Limitations
 

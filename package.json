@@ -41,7 +41,8 @@
         "maplibre-gl": "^6.21.0",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
-        "react-router-dom": "^7.18.7"
+        "react-router-dom": "^7.18.7",
+        "satellite.js": "6.0.2"
     },
     "devDependencies": {
         "@eslint-react/eslint-plugin": "^5.30.8",
