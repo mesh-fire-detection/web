@@ -52,6 +52,21 @@ jobs:
               env:
                   BLOG_DIR: blog
 
+    # The one check the `main` ruleset requires. Requiring this job, instead of
+    # `check` by name, means adding or renaming a job never leaves the ruleset
+    # waiting for a check that no longer runs.
+    ci:
+        needs: [check]
+        if: always() && github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        steps:
+            - name: Every job passed
+              env:
+                  CHECK: ${{ needs.check.result }}
+              run: |
+                  echo "check=$CHECK"
+                  test "$CHECK" = success
+
     build:
         # A prerelease is for looking at, not for the live site.
         if: github.event_name == 'workflow_dispatch' || (github.event_name == 'release' && !github.event.release.prerelease)
