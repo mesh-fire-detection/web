@@ -2,7 +2,7 @@ import { apiRequest, type ApiResult } from '@core/api/client'
 
 export type NodeType = 'base' | 'cellular' | 'sensor' | 'vision' | 'wifi'
 /** What a node does, from what it has shown (backend#51). `base` only relays. */
-export type NodeRole = 'base' | 'gateway' | 'sensor' | 'vision'
+type NodeRole = 'base' | 'gateway' | 'sensor' | 'vision'
 
 /** One way a node's data reaches the backend, the most recently used first. */
 export type NodeConnection = {
