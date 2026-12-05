@@ -5,6 +5,29 @@ releases are cut is in [RELEASING.md](RELEASING.md).
 
 ## Unreleased
 
+## 0.13.0 — 2026-12-04
+
+Needs backend 0.8.1 with a firmware build published: the Firmware page no
+longer bundles a UF2 and installs the one the backend serves.
+
+### Added
+
+- **Set up a node from the Firmware page**: after a USB update, a signed-in
+  member can write the private channel and radio settings to the node and
+  register it, from `/v1/me/joining`. The page installs the build the backend
+  publishes at `/v1/firmware`, checked against its SHA-256.
+
+### Changed
+
+- **Pages load on first visit**: the first screen downloads 384 kB of
+  JavaScript instead of 820 kB.
+- **The map accepts every node type** the backend sends, satellite, orbital
+  and test included.
+
+### Security
+
+- Updated `cross-spawn` and `brace-expansion` for published advisories.
+
 ## 0.12.0 — 2026-12-04
 
 Shows the battery trend with backend 0.8.0; works with older backends, which
