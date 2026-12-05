@@ -5,6 +5,17 @@ releases are cut is in [RELEASING.md](RELEASING.md).
 
 ## Unreleased
 
+## 0.10.0 — 2026-12-04
+
+Needs nothing new from the backend.
+
+### Changed
+
+- **The node list shows each node's type** (Base, Cellular, Sensor, Vision,
+  Wi-Fi), as its people chose it, in place of the roles worked out from what
+  it sent. The filter and sorting go by type too, and the address says
+  `?type=cellular`; links that say `?role=` now show the whole list.
+
 ## 0.9.0 — 2026-12-04
 
 Needs backend 0.6.0, which accepts the `wifi` node type.
