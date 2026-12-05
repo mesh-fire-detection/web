@@ -398,7 +398,19 @@ export type NodesContent = PageHeading & {
     }
     readonly statuses: Words<'online' | 'late' | 'offline'>
     readonly table: Words<'caption' | 'node' | 'type' | 'status' | 'firmware' | 'power' | 'heard'>
-    readonly power: Words<'plugged' | 'charging' | 'low' | 'none' | 'via' | 'lastVia' | 'browser'>
+    readonly power: Words<
+        | 'plugged'
+        | 'charging'
+        | 'low'
+        | 'none'
+        | 'via'
+        | 'lastVia'
+        | 'browser'
+        | 'rising'
+        | 'falling'
+        | 'perHour'
+        | 'fromBrowser'
+    >
     readonly sources: Words<'label' | 'hint' | 'battery' | 'solar' | 'mains'>
     readonly viewOnMap: string
     readonly yours: string

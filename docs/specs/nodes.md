@@ -58,8 +58,14 @@ under the facts.
   firmware (version, with the build under it), power, last heard.
   Every column sorts; status puts offline first, and last heard pressed twice
   puts the quietest first, never-heard nodes before all others.
-- Power says **Plugged in**, **Charging** and **Battery low** only while a node
-  is heard: they are about now. An offline node shows the battery level it last
+- Power says **Plugged in**, the charge trend and **Battery low** only while a
+  node is heard: they are about now. The trend shows which way the charge moves
+  and how fast, `↑ 61% · +8%/h` or `↓ 61% · −2%/h`, from the backend's
+  `trendPctPerHour`; under 1 % an hour it is left out, and plugged in has none,
+  since a charger holds the voltage still. A backend older than 0.8 sends no
+  trend, and a rising voltage then still says **Charging**. A level a browser
+  sent ends in **via browser**: a browser reading does not make a node heard, so
+  an offline node can show a newer level than its last heard time. An offline node shows the battery level it last
   reported and how long ago, such as `100% · 3 h ago`, and its page's Battery
   tile drops "external power" the same way.
 - Filters: **Show** (all or yours), **Type**, **Status**, and a search over ID

@@ -61,6 +61,10 @@ export const nodesContent = {
         via: 'via',
         lastVia: 'last via',
         browser: 'browser',
+        rising: '↑',
+        falling: '↓',
+        perHour: '%/h',
+        fromBrowser: 'via browser',
     },
     /** The power source its people may set: for boards that cannot tell USB is connected. */
     sources: {

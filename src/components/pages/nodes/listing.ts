@@ -51,12 +51,22 @@ export function heardViaText(node: Pick<Node, 'heardVia' | 'status'>): string | 
 
 type PowerTone = 'live' | 'warn' | 'dead' | 'default' | 'faint'
 
+/** The charge trend in whole percent an hour, 0 when it is unknown or too slow to say. */
+function trendOf(power: NonNullable<Node['power']>): number {
+    if (power.pluggedIn || power.battery === 'none') return 0
+    const trend = Math.round(power.trendPctPerHour ?? 0)
+    return Object.is(trend, -0) ? 0 : trend
+}
+
 /**
  * What powers a node, in a few words: `Plugged in · 95%`, `Battery low · 12%`,
- * `Plugged in · No battery`. Plugged in and a battery level can both be shown.
+ * `Plugged in · No battery`, `↑ 61% · +8%/h`. Plugged in and a battery level
+ * can both be shown; a charger holds the voltage still, so plugged in has no trend.
  *
- * Plugged in, charging and low are about now, so an offline node gets none of
+ * Plugged in, the trend and low are about now, so an offline node gets none of
  * them: only the battery level it last reported and how long ago, `100% · 3 h ago`.
+ * A level a browser sent says so, `75% · 29 min ago · via browser`: a browser
+ * reading does not make a node heard.
  */
 export function powerText(
     node: Pick<Node, 'power' | 'status'>,
@@ -68,6 +78,8 @@ export function powerText(
     const { power } = node
     if (power === null) return { text: '—', tone: 'faint' }
     const words = nodesContent.power
+    // A browser reading does not make a node heard, so say where a newer one came from.
+    const source = power.via === 'browser' ? words.fromBrowser : null
     if (!isCurrent(node)) {
         const level =
             power.battery === 'none'
@@ -76,17 +88,31 @@ export function powerText(
                   ? null
                   : `${String(power.batteryPct)}%`
         const ago = sinceMinutes(minutesSince(power.at, now))
-        return { text: level === null ? '—' : `${level} · ${ago}`, tone: 'faint' }
+        return {
+            text: level === null ? '—' : [level, ago, source].filter(Boolean).join(' · '),
+            tone: 'faint',
+        }
     }
+    const trend = trendOf(power)
+    const level =
+        power.batteryPct === null
+            ? null
+            : `${trend === 0 ? '' : `${trend > 0 ? words.rising : words.falling} `}${String(power.batteryPct)}%`
     const parts = [
-        power.pluggedIn ? words.plugged : power.charging ? words.charging : null,
+        power.pluggedIn
+            ? words.plugged
+            : power.charging && power.trendPctPerHour === undefined
+              ? words.charging
+              : null,
         power.battery === 'none' ? words.none : power.battery === 'low' ? words.low : null,
-        power.batteryPct === null ? null : `${String(power.batteryPct)}%`,
+        level,
+        trend === 0 ? null : `${trend > 0 ? '+' : '−'}${String(Math.abs(trend))}${words.perHour}`,
+        source,
     ].filter((part) => part !== null)
     const tone: PowerTone =
         power.battery === 'low'
             ? 'dead'
-            : power.pluggedIn || power.charging
+            : power.pluggedIn || power.charging || trend > 0
               ? 'live'
               : power.battery === 'none' || (power.batteryPct !== null && power.batteryPct < 50)
                 ? 'warn'

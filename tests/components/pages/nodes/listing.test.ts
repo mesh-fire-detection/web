@@ -141,6 +141,42 @@ describe('status and power words', () => {
         )
     })
 
+    it('shows which way the charge moves and how fast, in place of charging', () => {
+        const power = { pluggedIn: false, charging: true, at: null, battery: 'ok' } as const
+        const online = (p: Parameters<typeof powerText>[0]['power']) =>
+            powerText({ power: p, status: 'online' }, 0)
+        expect(online({ ...power, batteryPct: 61, trendPctPerHour: 8.4 })).toEqual({
+            text: '↑ 61% · +8%/h',
+            tone: 'live',
+        })
+        expect(
+            online({ ...power, charging: false, batteryPct: 61, trendPctPerHour: -2.2 }).text
+        ).toBe('↓ 61% · −2%/h')
+        // Too slow to say, or unknown from a backend that sends it.
+        expect(online({ ...power, batteryPct: 61, trendPctPerHour: 0.3 }).text).toBe('61%')
+        expect(online({ ...power, batteryPct: 61, trendPctPerHour: null }).text).toBe('61%')
+        // A charger holds the voltage still: plugged in, with no trend.
+        expect(
+            online({ ...power, pluggedIn: true, batteryPct: 100, trendPctPerHour: 5 }).text
+        ).toBe('Plugged in · 100%')
+    })
+
+    it('says when the latest level came from a browser, not the mesh', () => {
+        const now = Date.parse('2026-11-19T03:45:00Z')
+        const power = {
+            pluggedIn: false,
+            charging: false,
+            batteryPct: 75,
+            battery: 'ok',
+            at: '2026-11-19T03:16:00Z',
+            via: 'browser',
+        } as const
+        expect(powerText({ power, status: 'offline' }, now).text).toBe(
+            '75% · 29 min ago · via browser'
+        )
+        expect(powerText({ power, status: 'online' }, now).text).toBe('75% · via browser')
+    })
+
     it('gives an offline node only the level it last reported, and when', () => {
         const now = Date.parse('2026-11-19T03:45:00Z')
         const offline = (p: Parameters<typeof powerText>[0]['power']) =>

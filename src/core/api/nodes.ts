@@ -75,6 +75,10 @@ export type Power = {
     readonly batteryPct: number | null
     readonly battery: 'ok' | 'low' | 'none' | 'unknown'
     readonly at: string | null
+    /** Percent an hour over the last hour; null when unknown or plugged in. Absent before backend 0.8. */
+    readonly trendPctPerHour?: number | null
+    /** Where the latest reading came from. Absent before backend 0.8. */
+    readonly via?: 'mesh' | 'browser' | null
 }
 /** [longitude, latitude], GeoJSON order. */
 type Position = readonly [number, number]
