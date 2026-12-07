@@ -7,6 +7,9 @@ name: Deploy to GitHub Pages
 on:
     pull_request:
         branches: [main]
+    # Checked on main too, so the commit a release tags has its own `ci` result.
+    push:
+        branches: [main]
     release:
         types: [published]
     workflow_dispatch:
@@ -14,6 +17,10 @@ on:
             tag:
                 description: The release tag to deploy, such as v0.2.0
                 required: true
+            allow-unchecked:
+                description: Deploy without a passing ci check. Only for rolling back to a release made before deploys required one.
+                type: boolean
+                default: false
 
 permissions:
     contents: read
@@ -24,7 +31,7 @@ concurrency:
 
 jobs:
     check:
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
         runs-on: ubuntu-latest
         steps:
             - name: Checkout
@@ -52,12 +59,28 @@ jobs:
               env:
                   BLOG_DIR: blog
 
+    # The one check the `main` ruleset requires. Requiring this job, instead of
+    # `check` by name, means adding or renaming a job never leaves the ruleset
+    # waiting for a check that no longer runs.
+    ci:
+        needs: [check]
+        if: always() && (github.event_name == 'pull_request' || github.event_name == 'push')
+        runs-on: ubuntu-latest
+        steps:
+            - name: Every job passed
+              env:
+                  CHECK: ${{ needs.check.result }}
+              run: |
+                  echo "check=$CHECK"
+                  test "$CHECK" = success
+
     build:
         # A prerelease is for looking at, not for the live site.
         if: github.event_name == 'workflow_dispatch' || (github.event_name == 'release' && !github.event.release.prerelease)
         runs-on: ubuntu-latest
         permissions:
             contents: read
+            checks: read
             pages: write
             id-token: write
         env:
@@ -99,6 +122,29 @@ jobs:
                       echo "::error::$TAG is not on main"
                       exit 1
                   fi
+
+            # Only a commit that passed `ci` ships. If its run is still going,
+            # as it is right after a release pull request merges, this waits.
+            - name: Check ci passed on this commit
+              if: inputs.allow-unchecked != true
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  sha=$(git rev-parse HEAD)
+                  for attempt in $(seq 1 60); do
+                      state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs?check_name=ci" --jq '
+                          if (.check_runs | length) == 0 then "missing"
+                          elif any(.check_runs[]; .status != "completed") then "running"
+                          elif any(.check_runs[]; .conclusion == "success") then "success"
+                          else "failure" end')
+                      case "$state" in
+                          success) echo "ci passed on $sha"; exit 0 ;;
+                          failure) echo "::error::ci failed on $sha, so $TAG does not ship"; exit 1 ;;
+                      esac
+                      sleep 20
+                  done
+                  echo "::error::no finished ci check on $sha after 20 minutes ($state)"
+                  exit 1
 
             - name: Setup Pages
               id: pages
