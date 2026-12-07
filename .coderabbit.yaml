@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit reviews every pull request when it is opened or marked ready. Its
+# review threads must be resolved before a pull request merges (the `main`
+# ruleset). Act on its comments about crashes, wrong results, data loss and
+# security; resolve the rest with a one-line reason.
+reviews:
+    profile: chill
+    poem: false
+    sequence_diagrams: false
+    related_issues: false
+    related_prs: false
+    suggested_labels: false
+    suggested_reviewers: false
+    in_progress_fortune: false
+    auto_review:
+        # On open or ready for review, or on `@coderabbitai review`; not on every push.
+        drafts: false
+        auto_incremental_review: false
+        ignore_usernames:
+            - 'dependabot[bot]'
+            - 'renovate[bot]'
+    path_filters:
+        - '!dist/**'
+        - '!**/package-lock.json'
+    path_instructions:
+        - path: '**'
+          instructions: |
+              meshfiredetection.org describes an experimental wildfire-detection network. The rules are in AGENTS.md and
+              README.md ("Things the site deliberately does not claim").
+              - Flag any new figure the project cannot back up: a detection time, a false-positive rate, a range, a
+                coverage area or a cost, unless the pull request cites its source.
+              - Flag wording that presents the network as an emergency or alerting service people can rely on.
+              - Do not comment on formatting or anything ESLint, Stylelint, Prettier, knip or the structure check
+                already enforce.
+        - path: 'src/**/*.{ts,tsx}'
+          instructions: |
+              Build UI from the shared UI kit (src/components/shared); flag a component that recreates one that exists.
+              A visible change needs a screenshot or a recording in the pull request's description; say so if it is missing.
+        - path: 'src/core/content/network/network.ts'
+          instructions: |
+              This is the API shape the backend serves; the backend's CI compares it with its own schema.
+              - Check the description says `Changes the web–backend contract: yes`.
+              - The website may read a new field only after a backend release serves it, and must keep working if the
+                field is absent.
+        - path: '.github/workflows/**'
+          instructions: |
+              These decide what is deployed. Flag a deploy that could ship a commit that has not passed `ci`, and any
+              widening of a workflow's permissions.
+    pre_merge_checks:
+        custom_checks:
+            - name: 'Contract line'
+              mode: 'warning'
+              instructions: |
+                  Pass if the description's `Changes the web–backend contract:` line is `yes` exactly when the pull request
+                  changes src/core/content/network/network.ts. Fail otherwise.
