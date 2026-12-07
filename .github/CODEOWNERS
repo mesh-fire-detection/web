@@ -1,0 +1,9 @@
+# A pull request that changes these paths needs an approving review from a code
+# owner other than its author, once the `main` ruleset requires code owner review.
+# With two maintainers, that means the other one.
+
+# What CI and deploys are allowed to do.
+/.github/ @wm6000 @mpakunderscore
+
+# The API shape the backend serves (checked by the backend's contract check).
+/src/core/content/network/network.ts @wm6000 @mpakunderscore
