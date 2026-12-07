@@ -50,6 +50,10 @@ Run the deploy by hand with the previous tag:
 gh workflow run pages.yml -f tag=vX.Y.Z
 ```
 
+A deploy refuses a commit whose `ci` check did not pass, and waits for one
+still running. Releases made before that rule have no `ci` check; to roll back
+to one of them, add `-f allow-unchecked=true`.
+
 ## Repository setting
 
 The `github-pages` environment decides which refs may deploy. It must allow
