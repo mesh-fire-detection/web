@@ -503,3 +503,29 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+/* The enclosure sample page: a 3D stage, edge to edge, above its switches. */
+.enclosure_stage {
+    position: relative;
+    height: var(--enclosure_stage_height);
+    overflow: hidden;
+    border-block: 1px solid var(--line);
+    background: var(--bg_sunken);
+}
+
+.enclosure_canvas {
+    position: absolute;
+    inset: 0;
+    cursor: grab;
+    touch-action: none;
+}
+
+.enclosure_canvas:active {
+    cursor: grabbing;
+}
+
+.enclosure_status {
+    position: absolute;
+    inset: auto auto var(--s_4) var(--s_4);
+    pointer-events: none;
+}
