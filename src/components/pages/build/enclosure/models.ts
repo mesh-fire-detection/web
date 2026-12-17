@@ -87,15 +87,24 @@ const PARTS: readonly Part[] = [
     { id: 'antennaGasket', mount: 'antenna_hole', name: () => file('GA') },
 ]
 
-/** The antenna hole in a base: which end wall (+Y or −Y), and its centre's height in mm. */
-type AntennaHole = { readonly wall: 1 | -1; readonly height: number }
+/**
+ * The antenna hole in a base: which end wall (+Y or −Y), its centre's height
+ * in mm, and how far its centre is off the wall's middle along X, when it is.
+ */
+type AntennaHole = { readonly wall: 1 | -1; readonly height: number; readonly x?: number }
 
 /**
  * The names with an STL in public/models/enclosure, and for bases where their
- * antenna hole is. Only the base case is drawn so far.
+ * antenna hole is. Only the small case is drawn so far.
  */
-const AVAILABLE: ReadonlyMap<string, AntennaHole | null> = new Map([
+const AVAILABLE: ReadonlyMap<string, AntennaHole | null> = new Map<string, AntennaHole | null>([
     ['E_001', { wall: 1, height: 21 }],
+    // The large N-type hole is lower and 1.7 mm off the middle.
+    ['EAL_001', { wall: 1, height: 15.25, x: 1.7 }],
+    // The sensor case has its hole in the other end wall.
+    ['ES_001', { wall: -1, height: 21 }],
+    ['BA_001', null],
+    ['BAL_001', null],
     ['G_001', null],
     ['L_001', null],
     ['SP_001', null],

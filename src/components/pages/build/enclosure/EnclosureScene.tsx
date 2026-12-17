@@ -305,7 +305,7 @@ function placeParts(
         const hole = base?.hole
         if (hole && base && part.mount === 'antenna_hole') {
             const rest = hole.wall * (base.halfLength + box.max.y)
-            mesh.position.set(0, rest, hole.height)
+            mesh.position.set(hole.x ?? 0, rest, hole.height)
             return { mesh, axis: 'y', rest, travel: hole.wall * SPREAD_GAP * 1.5 }
         }
 

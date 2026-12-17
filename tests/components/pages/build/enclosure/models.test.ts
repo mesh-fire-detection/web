@@ -60,7 +60,7 @@ describe('resolveParts', () => {
 
     it('loads the base case by name, and marks the rest not modeled yet', () => {
         expect(urls(BASE)).toEqual({
-            bracket: null,
+            bracket: '/models/enclosure/BA_001.stl',
             base: '/models/enclosure/E_001.stl',
             gasket: '/models/enclosure/G_001.stl',
             lid: '/models/enclosure/L_001.stl',
@@ -73,9 +73,13 @@ describe('resolveParts', () => {
         })
     })
 
-    it('gives the base the end wall of its antenna hole', () => {
-        const base = resolveParts(BASE, '/').find((part) => part.id === 'base')
-        expect(base?.hole).toEqual({ wall: 1, height: 21 })
+    it.each([
+        [{}, { wall: 1, height: 21 }],
+        [{ antenna: 'large' }, { wall: 1, height: 15.25, x: 1.7 }],
+        [{ sensor: 'open' }, { wall: -1, height: 21 }],
+    ] as const)('gives the base %o its antenna hole', (change, hole) => {
+        const base = resolveParts({ ...BASE, ...change }, '/').find((part) => part.id === 'base')
+        expect(base?.hole).toEqual(hole)
     })
 })
 
@@ -101,6 +105,6 @@ describe('VARIANTS', () => {
         ])
         expect(
             VARIANTS.filter((variant) => isModeled(variant)).map((variant) => baseCode(variant))
-        ).toEqual(['E'])
+        ).toEqual(['E', 'EAL', 'ES'])
     })
 })
