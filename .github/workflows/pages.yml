@@ -125,6 +125,10 @@ jobs:
 
             # Only a commit that passed `ci` ships. If its run is still going,
             # as it is right after a release pull request merges, this waits.
+            # This run (release or workflow_dispatch) has a `ci` job of its own
+            # on the same commit, skipped at once; it says nothing about the
+            # commit, so skipped checks are left out. Counting it let v0.14.0
+            # be refused while main's push run was still checking the commit.
             - name: Check ci passed on this commit
               if: inputs.allow-unchecked != true
               env:
@@ -132,10 +136,11 @@ jobs:
               run: |
                   sha=$(git rev-parse HEAD)
                   for attempt in $(seq 1 60); do
-                      state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs?check_name=ci" --jq '
-                          if (.check_runs | length) == 0 then "missing"
-                          elif any(.check_runs[]; .status != "completed") then "running"
-                          elif any(.check_runs[]; .conclusion == "success") then "success"
+                      state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs?check_name=ci&per_page=100" --jq '
+                          [.check_runs[] | select(.conclusion != "skipped")] as $runs
+                          | if ($runs | length) == 0 then "missing"
+                          elif any($runs[]; .status != "completed") then "running"
+                          elif any($runs[]; .conclusion == "success") then "success"
                           else "failure" end')
                       case "$state" in
                           success) echo "ci passed on $sha"; exit 0 ;;
