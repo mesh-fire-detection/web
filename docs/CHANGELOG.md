@@ -5,6 +5,16 @@ releases are cut is in [RELEASING.md](RELEASING.md).
 
 ## Unreleased
 
+## 0.15.0 — 2026-12-17
+
+### Added
+
+- **More of the case at `/assemble`**: the base with the large antenna hole
+  (EAL), the sensor base (ES) and the brackets (BA, BAL). The antenna gasket
+  finds each base's hole.
+- **`/parts` follows PARTS.md**: all 28 parts at their current paths, marked
+  modeled when their file has a model.
+
 ## 0.14.0 — 2026-12-17
 
 ### Added
