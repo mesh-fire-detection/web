@@ -50,8 +50,10 @@ Run the deploy by hand with the previous tag:
 gh workflow run pages.yml -f tag=vX.Y.Z
 ```
 
-A deploy refuses a commit whose `ci` check did not pass, and waits for one
-still running. Releases made before that rule have no `ci` check; to roll back
+A deploy refuses a commit whose `ci` check did not pass, and waits up to 20
+minutes for one still running, or not yet started. Only the `ci` check from
+the push or pull request run counts: the release run's own `ci` job is
+skipped and is ignored. Releases made before that rule have no `ci` check; to roll back
 to one of them, add `-f allow-unchecked=true`.
 
 ## Repository setting
