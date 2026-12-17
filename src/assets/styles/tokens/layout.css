@@ -6,6 +6,7 @@
     --container_form: 440px;
     --container_wide: 1440px;
     --header_height: 62px;
+    --enclosure_stage_height: min(105vh, 960px);
     --tab_menu_min: 10rem;
     --header_radio_max: 14rem;
     --icon_hit: 34px;

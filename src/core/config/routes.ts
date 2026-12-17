@@ -18,6 +18,8 @@ type RouteShape = {
     readonly newTab?: boolean
     /** Only useful to a signed-in person, so it stays out of the sitemap. */
     readonly unlisted?: boolean
+    /** Renders on its own, without the site header and footer. */
+    readonly bare?: boolean
 }
 
 export const APP_ROUTES = [
@@ -62,6 +64,16 @@ export const APP_ROUTES = [
     },
     { id: 'account', path: '/account', label: 'Account', nav: false, unlisted: true },
     { id: 'node', path: '/nodes/:id', label: 'Node', nav: false, unlisted: true },
+    // Sample pages, apart from the site: no header, footer or sitemap entry.
+    {
+        id: 'enclosure',
+        path: '/assemble',
+        label: 'Assemble',
+        nav: false,
+        unlisted: true,
+        bare: true,
+    },
+    { id: 'parts', path: '/parts', label: 'Parts', nav: false, unlisted: true, bare: true },
 ] as const satisfies readonly RouteShape[]
 
 type RouteDefinition = (typeof APP_ROUTES)[number]

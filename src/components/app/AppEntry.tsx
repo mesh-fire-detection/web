@@ -1,5 +1,5 @@
 import { Suspense, lazy, type ComponentType } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, matchPath, useLocation } from 'react-router-dom'
 
 import { ErrorBoundary } from '@components/app/ErrorBoundary'
 import { useNavMenu } from '@components/app/NavMenuProvider'
@@ -51,7 +51,12 @@ const PAGES: Record<RouteId, ComponentType> = {
     account: page(() => import('@components/pages/site/account/Account'), 'AccountPage'),
     nodes: page(() => import('@components/pages/nodes/Nodes'), 'NodesPage'),
     node: page(() => import('@components/pages/nodes/NodeView'), 'NodePage'),
+    enclosure: page(() => import('@components/pages/build/enclosure/Enclosure'), 'EnclosurePage'),
+    parts: page(() => import('@components/pages/build/enclosure/Parts'), 'PartsPage'),
 }
+
+/** Routes that render on their own, outside the header and footer. */
+const BARE_ROUTES = APP_ROUTES.filter((route) => 'bare' in route)
 
 const AppEntry = () => {
     const { open } = useNavMenu()
@@ -79,6 +84,20 @@ const AppEntry = () => {
 }
 
 export const App = () => {
+    const { pathname } = useLocation()
+    const bare = BARE_ROUTES.find((route) => matchPath(route.path, pathname))
+
+    if (bare) {
+        const Page = PAGES[bare.id]
+        return (
+            <ErrorBoundary mode='landmark'>
+                <Suspense fallback={<main id='main' aria-busy='true' />}>
+                    <Page />
+                </Suspense>
+            </ErrorBoundary>
+        )
+    }
+
     return (
         <ErrorBoundary mode='landmark'>
             <AppEntry />

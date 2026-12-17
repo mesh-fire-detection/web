@@ -978,3 +978,22 @@ export type SatelliteListContent = {
     readonly emptyHeard: string
     readonly heardFailed: string
 }
+
+type PartRow = Words<'group' | 'part' | 'code' | 'file' | 'model'>
+type EnclosureChoice<V extends string> = {
+    readonly label: string
+    readonly options: readonly { readonly value: V; readonly label: string }[]
+}
+export type EnclosureContent = PageHeading & {
+    readonly choices: {
+        readonly size: EnclosureChoice<'base' | 'large'>
+        readonly antenna: EnclosureChoice<'base' | 'large'>
+        readonly sensor: EnclosureChoice<'open' | 'none'>
+        readonly inserts: EnclosureChoice<'inserts' | 'none'>
+    }
+    readonly parts: Readonly<
+        Record<'bracket' | 'base' | 'gasket' | 'lid' | 'solar' | 'antennaGasket', string>
+    >
+    readonly motion: Readonly<Record<'assemble' | 'turn' | 'stop', string>>
+    readonly catalog: PageHeading & { readonly columns: PartRow; readonly rows: readonly PartRow[] }
+} & Words<'variant' | 'partsTitle' | 'missing' | 'loading' | 'failed' | 'explode' | 'source'>

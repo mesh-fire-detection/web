@@ -52,4 +52,10 @@
     --on_usb: #000;
     --link_hover: #93c5fd;
     --table_hover: color-mix(in srgb, var(--text) 2%, transparent);
+
+    /* Printed parts on the enclosure page, read by three.js: plain colours only. */
+    --part_base: #3a4a46;
+    --part_lid: #c9d4d0;
+    --part_gasket: #ff6b35;
+    --part_solar: #1d2a44;
 }
