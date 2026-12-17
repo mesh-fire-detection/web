@@ -5,6 +5,22 @@ releases are cut is in [RELEASING.md](RELEASING.md).
 
 ## Unreleased
 
+## 0.14.0 — 2026-12-17
+
+### Added
+
+- **Node enclosure in 3D at `/assemble`**: the case's STL models from the
+  hardware repository come together along one axis. Pick a variant by its
+  code from PARTS.md, or by size, antenna hole, particle sensor and inserts.
+- **Parts list at `/parts`**: every printed part by its code, as in the
+  hardware repository's PARTS.md. Both pages stay out of the nav.
+- **Satellite page**: stored packet history and a list of satellites.
+
+### Changed
+
+- Every pull request needs a passing `ci` check, and a deploy ships only a
+  commit that passed it.
+
 ## 0.13.0 — 2026-12-04
 
 Needs backend 0.8.1 with a firmware build published: the Firmware page no
@@ -42,7 +58,7 @@ send none.
   `↓ 61% · −2%/h`, in place of **Charging**. Under 1 % an hour it is left out,
   and plugged in has none: a charger holds the voltage still.
 - **A battery level a browser sent says so**, `75% · 29 min ago · via
-  browser`, so an offline node with a newer level than its last heard time no
+browser`, so an offline node with a newer level than its last heard time no
   longer looks contradictory.
 
 ## 0.11.0 — 2026-12-04
