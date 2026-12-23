@@ -394,6 +394,75 @@ describe('Node view', () => {
         ).toBeTruthy()
     })
 
+    it('shows how strong each link on the path was, and when it was measured', async () => {
+        stubApi({
+            [SESSION]: SIGNED_IN,
+            'GET /v1/nodes/sen-01': json({ node: RIDGE }),
+            'GET /v1/nodes/sen-01/readings': NO_READINGS,
+            'GET /v1/nodes/sen-01/metrics': NO_METRICS,
+            'GET /v1/nodes/sen-01/path': json({
+                deliveries: [
+                    {
+                        gateway: { id: 'cel-01', name: 'Truck Road Gate' },
+                        hops: 0,
+                        lastAt: minutesAgo(2),
+                        signal: { snr: -10.5, rssi: -97, at: minutesAgo(4) },
+                        connections: [
+                            {
+                                via: 'notecard',
+                                network: 'cellular',
+                                lastUsedAt: minutesAgo(2),
+                                signal: {
+                                    quality: 'good',
+                                    bars: 3,
+                                    maxBars: 4,
+                                    rssi: -78,
+                                    at: minutesAgo(5 * 60),
+                                },
+                            },
+                        ],
+                    },
+                ],
+                nearby: [],
+            }),
+        })
+        renderAt('/nodes/sen-01?tab=network')
+
+        const lora = await screen.findByText('Fair signal')
+        expect(lora.parentElement?.textContent).toBe(
+            'Fair signal · -10.5 dB · -97 dBm · measured 4 min ago'
+        )
+        expect(screen.getByText('Good signal').parentElement?.textContent).toBe(
+            'Good signal · 3 of 4 bars · -78 dBm · measured 5 h ago'
+        )
+        expect(screen.queryByText('Signal not measured')).toBeNull()
+    })
+
+    it('says a link was not measured rather than guessing', async () => {
+        stubApi({
+            [SESSION]: SIGNED_IN,
+            'GET /v1/nodes/sen-01': json({ node: RIDGE }),
+            'GET /v1/nodes/sen-01/readings': NO_READINGS,
+            'GET /v1/nodes/sen-01/metrics': NO_METRICS,
+            'GET /v1/nodes/sen-01/path': json({
+                deliveries: [
+                    {
+                        gateway: { id: 'cel-01', name: 'Truck Road Gate' },
+                        hops: 2,
+                        lastAt: minutesAgo(2),
+                        signal: null,
+                        connections: [{ via: 'mqtt', network: 'wifi', lastUsedAt: minutesAgo(2) }],
+                    },
+                ],
+                nearby: [],
+            }),
+        })
+        renderAt('/nodes/sen-01?tab=network')
+
+        // The radio link and the gateway's Wi-Fi, but not the internet beyond them.
+        expect(await screen.findAllByText('Signal not measured')).toHaveLength(2)
+    })
+
     it('shows what a node does and how it connects, most recent first', async () => {
         stubApi({
             [SESSION]: SIGNED_IN,

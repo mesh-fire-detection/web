@@ -5,6 +5,20 @@ export type NodeType =
 /** What a node does, from what it has shown (backend#51). `base` only relays. */
 type NodeRole = 'base' | 'gateway' | 'sensor' | 'vision'
 
+/**
+ * How well a gateway's Notecard heard its network when it last opened a session,
+ * which can be long before its latest delivery: `at` says when. The backend
+ * works out the word from the bars.
+ */
+type GatewaySignal = {
+    readonly quality: 'good' | 'fair' | 'weak' | null
+    readonly bars: number | null
+    readonly maxBars: number
+    /** dBm. */
+    readonly rssi: number | null
+    readonly at: string
+}
+
 /** One way a node's data reaches the backend, the most recently used first. */
 export type NodeConnection = {
     readonly via: 'mesh' | 'mqtt' | 'notecard' | 'browser'
@@ -13,6 +27,8 @@ export type NodeConnection = {
     readonly lastUsedAt: string | null
     /** For `mesh`: the gateway that delivered the node's packets. */
     readonly gatewayId?: string
+    /** For `notecard`, once measured. Absent before backend 0.12. */
+    readonly signal?: GatewaySignal
 }
 
 type Signal = { readonly snr: number; readonly rssi: number | null; readonly at: string }
