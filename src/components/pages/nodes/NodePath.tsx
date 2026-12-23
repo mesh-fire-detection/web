@@ -16,13 +16,31 @@ import { nodeContent } from '@core/content/nodes/node'
 import { nodesContent } from '@core/content/nodes/nodes'
 import { sinceMinutes } from '@core/format/format'
 import { isMfdNode } from '@core/nearby/firmware'
-import { formatNumber, metricLabel, SIGNAL_TONE, signalQuality } from '@core/nearby/metrics'
+import {
+    formatNumber,
+    metricLabel,
+    SIGNAL_TONE,
+    type SignalQuality,
+    signalQuality,
+} from '@core/nearby/metrics'
 
 const words = nodeContent.path
 const connectionWords = nodesContent.connections
 
 type Stop = { readonly label: string; readonly to?: string }
-type Link = { readonly label: string; readonly at: string | null; readonly icon?: IconName }
+/** How strong a link was when it was last measured, which is not when it was last used. */
+type LinkSignal = {
+    readonly quality: SignalQuality | null
+    readonly numbers: readonly string[]
+    readonly at: string
+}
+type Link = {
+    readonly label: string
+    readonly at: string | null
+    readonly icon?: IconName
+    /** Null when nothing measured it; left off a link with no radio, such as USB. */
+    readonly signal?: LinkSignal | null
+}
 /** One route, read top to bottom: a stop, then a link and a stop, and so on. */
 type Route = {
     readonly key: string
@@ -43,6 +61,35 @@ function hopsLabel(hops: number | null): string {
     return hops === 1 ? words.oneHop : `${words.relayedBy} ${String(hops)} ${words.hops}`
 }
 
+/** The gateway's reading of this node, there only when it heard the node directly. */
+function loraSignal(signal: NodePath['deliveries'][number]['signal']): LinkSignal | null {
+    if (signal === null) return null
+    return {
+        quality: signalQuality(signal.snr),
+        numbers: [
+            formatNumber(signal.snr, 'dB'),
+            ...(signal.rssi === null ? [] : [formatNumber(signal.rssi, 'dBm')]),
+        ],
+        at: signal.at,
+    }
+}
+
+/** The Notecard's reading of its network. An MQTT gateway reports none. */
+function networkSignal({ signal }: NodeConnection): LinkSignal | null {
+    if (signal === undefined) return null
+    const { bars, maxBars, rssi } = signal
+    return {
+        quality: signal.quality,
+        numbers: [
+            ...(bars === null
+                ? []
+                : [`${String(bars)} ${words.barsOf} ${String(maxBars)} ${words.bars}`]),
+            ...(rssi === null ? [] : [formatNumber(rssi, 'dBm')]),
+        ],
+        at: signal.at,
+    }
+}
+
 const NETWORK_ICON = { wifi: 'wifi', cellular: 'cell', satellite: 'radio' } as const
 
 /**
@@ -50,15 +97,17 @@ const NETWORK_ICON = { wifi: 'wifi', cellular: 'cell', satellite: 'radio' } as c
  * icon. `at` is left off when the route's first leg already says it.
  */
 function gatewayLink(connection: NodeConnection, at: string | null): Link {
+    const signal = networkSignal(connection)
     if (connection.via !== 'notecard') {
-        return { label: connectionWords.network.wifi, at, icon: 'wifi' }
+        return { label: connectionWords.network.wifi, at, icon: 'wifi', signal }
     }
     return connection.network === null
-        ? { label: words.notecard, at }
+        ? { label: words.notecard, at, signal }
         : {
               label: `${connectionWords.network[connection.network]} (${words.notecard})`,
               at,
               icon: NETWORK_ICON[connection.network],
+              signal,
           }
 }
 
@@ -82,10 +131,6 @@ function routesFor(node: Node, path: NodePath): Route[] {
 function allRoutes(node: Node, path: NodePath): Route[] {
     const routes = path.deliveries.flatMap((delivery) => {
         const self = delivery.gateway.id === node.id
-        const signal =
-            delivery.signal === null
-                ? ''
-                : ` · ${peerWords.quality[signalQuality(delivery.signal.snr)]} ${words.signal}`
         return delivery.connections.map((connection) => {
             // Each connection is timed by this node's own packets that way, so the
             // radio leg of a route is as recent as the route, not the gateway.
@@ -95,9 +140,10 @@ function allRoutes(node: Node, path: NodePath): Route[] {
                 : [
                       [
                           {
-                              label: `${words.lora} · ${hopsLabel(delivery.hops)}${signal}`,
+                              label: `${words.lora} · ${hopsLabel(delivery.hops)}`,
                               at,
                               icon: 'radio',
+                              signal: loraSignal(delivery.signal),
                           },
                           {
                               label: delivery.gateway.name,
@@ -160,6 +206,31 @@ const describe = (route: Route): string =>
         ', '
     )
 
+/** "Good signal · -6.5 dB · -90 dBm · measured 5 min ago", or that nothing measured it. */
+function SignalLine({ signal, now }: { readonly signal: LinkSignal | null; readonly now: number }) {
+    if (signal === null) {
+        return (
+            <Text as='span' size='xs' tone='faint'>
+                {words.noSignal}
+            </Text>
+        )
+    }
+    const { quality, numbers, at } = signal
+    return (
+        <Text as='span' size='xs' tone='muted'>
+            {quality === null ? null : (
+                <>
+                    <Text as='span' size='xs' tone={SIGNAL_TONE[quality]}>
+                        {peerWords.quality[quality]} {words.signal}
+                    </Text>
+                    {' · '}
+                </>
+            )}
+            {[...numbers, `${words.measured} ${ago(at, now)}`].join(' · ')}
+        </Text>
+    )
+}
+
 /** One route in its own card: what sets it apart and when it was used, then the trail. */
 function RouteCard({ route, now }: { readonly route: Route; readonly now: number }) {
     return (
@@ -180,6 +251,11 @@ function RouteCard({ route, now }: { readonly route: Route; readonly now: number
                     {route.legs.map(([link, stop], index) => (
                         <Fragment key={`${route.key}-${String(index)}`}>
                             <RouteLeg
+                                detail={
+                                    link.signal === undefined ? undefined : (
+                                        <SignalLine now={now} signal={link.signal} />
+                                    )
+                                }
                                 icon={link.icon}
                                 meta={link.at === null ? undefined : ago(link.at, now)}
                             >

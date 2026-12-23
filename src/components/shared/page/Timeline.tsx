@@ -73,13 +73,18 @@ export function RouteStop({
     )
 }
 
-/** The link between two stops: how the data travelled, and when it last did. */
+/**
+ * The link between two stops: how the data travelled, and when it last did.
+ * `detail` goes on a line of its own below.
+ */
 export function RouteLeg({
     children,
+    detail,
     icon,
     meta,
 }: {
     readonly children: ReactNode
+    readonly detail?: ReactNode
     readonly icon?: IconName | undefined
     readonly meta?: ReactNode
 }) {
@@ -100,6 +105,7 @@ export function RouteLeg({
                         {meta}
                     </Text>
                 )}
+                {detail === undefined ? null : <div className='route_leg_detail'>{detail}</div>}
             </div>
         </li>
     )

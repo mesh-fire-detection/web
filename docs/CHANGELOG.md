@@ -5,6 +5,13 @@ releases are cut is in [RELEASING.md](RELEASING.md).
 
 ## Unreleased
 
+### Added
+
+- **Signal on each link of a node's path** (#46): under the Network tab, a word,
+  the numbers and when it was measured, for the radio link to the gateway and a
+  Notecard gateway's cellular or Wi-Fi link. A link nothing measured says so.
+  The gateway's signal needs backend 0.12.
+
 ## 0.15.0 — 2026-12-17
 
 ### Added
